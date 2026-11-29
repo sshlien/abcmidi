@@ -16578,32 +16578,41 @@ tests abc2midi_lyrics_parts and abc2midi_lyrics_parts_2
 
 November 21 2026 [RK]
 
-abc2midi: the gchord and drum strings start on the bar line that
-follows a pickup shorter than their first element, as "C"G|"C"c6| in
-6/8 with %%MIDI gchord bhcb.  dogchords() and dodrums() (genmidi.c)
-play an element of the string and queue a request for the next one,
-which checkbar() did not remove when it restarted the string at the
-bar line: the request queued in the pickup played the second element
-of the next bar early, and the other elements of this bar followed
-with the same shift.  checkbar() and the %%MIDI gchordbars and
-drumbars commands now remove the pending requests with the new
-remove_sequence_requests() (queues.c) before they queue their own.
-checkbar() also queued two requests for a drum string, so that a drum
-string of one element played twice at each bar line, and the || that
-scan_for_missing_repeats() (store.c) puts at the start of the music
-added a request to that of starttrack(), so that a gchord string of
-one element played its first chord twice.
+abc2midi: after a pickup shorter than the first element of a gchord or
+drum string, the string starts on the next bar line.  With %%MIDI
+gchord fc in 4/4, each element lasts a half note.  After the pickup of
+"C"G2|"C"c8| (L:1/8), abc2midi played the chord c of the first full
+bar on its second beat instead of its third, and the bass note f a
+quarter note long instead of a half note.  The accompaniment of this
+bar, written as midi2abc writes it:
+
+  before   C,,2 [C,E,G,]4 z2
+  now      C,,4 [C,E,G,]4
+
+In 6/8 with %%MIDI gchord bhcb, whose elements last a dotted eighth,
+the pickup of "C"G|"C"c6| made the first b of the first full bar half
+an eighth long, h, c and the second b one eighth early, and the last
+eighth of the bar silent.  All the elements of this bar but the first
+came early by the length of the pickup.  The next bars were right, and
+so was a pickup made of whole elements, as the pickup of an eighth of
+a jig with the default gchord string of 6/8, fzcfzc, whose elements
+last an eighth.  %%MIDI drum strings behave the same, and a drum
+string of one element, as %%MIDI drum d 35, no longer plays twice at
+each bar line.  A gchord string of one element no longer plays the
+first chord of a tune twice.
+
+The notes played in a pickup also end on the bar line.  With %%MIDI
+gchord fc, the chord c of the pickup "C"G6| (L:1/8) used to sound a
+quarter note into the next bar, over its bass note f.  When a note
+played in the pickup has the pitch of a note played on the bar line,
+as the bass notes of "C"G2|"C"c8|, its note off used to end the new
+note.
+
+checkbar() (genmidi.c) and the %%MIDI gchordbars and drumbars commands
+remove the request for the next element that dogchords() and dodrums()
+queued in the pickup, with the new remove_sequence_requests()
+(queues.c).  When checkbar() restarts the string, it ends the notes
+played in the pickup with the new end_sequence_notes().
 Fixes issue #96.  New golden tests abc2midi_gchord_pickup and
 abc2midi_gchord_pickup_2 (samples/gchord_pickup.abc); the chords of
 the golden test abc2midi_chordname_long are played once.
-
-abc2midi: the notes of a gchord or drum string played in a pickup end
-on the bar line that restarts the string.  When the pickup is shorter
-than the element of the string played last, its notes sounded over the
-first element of the next bar, and their note off ended the notes of
-the same pitch that this element started, so that the first bass note
-of "C"G2|"C"c8| with %%MIDI gchord fc lasted about a quarter note
-instead of a half note.  checkbar() (genmidi.c) ends them with the new
-end_sequence_notes() (queues.c).  The golden tests
-abc2midi_gchord_pickup and abc2midi_gchord_pickup_2 get these note
-offs.
