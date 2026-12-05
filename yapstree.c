@@ -2616,8 +2616,10 @@ static void brokenadjust()
 static void marknotestart(struct feature* place)
 /* voice data structure keeps a record of last few notes encountered */
 /* in order to process broken rhythm. This is called at the start of */
-/* a note or chord */
+/* a note or chord.  Grace notes take no part in a broken rhythm, so that */
+/* c{g}>d dots c. */
 {
+  if (cv->ingrace) return; /* [RK] 2026-12-05 */
   cv->laststart = cv->thisstart;
   cv->lastend = cv->thisend;
   cv->thisstart = place;
@@ -2626,8 +2628,9 @@ static void marknotestart(struct feature* place)
 static void marknoteend(struct feature* place)
 /* voice data structure keeps a record of last few notes encountered */
 /* in order to process broken rhythm. This is called at the end of */
-/* a note or chord */
+/* a note or chord, but grace notes */
 {
+  if (cv->ingrace) return; /* [RK] 2026-12-05 */
   cv->thisend = place;
   if (cv->brokenpending != -1) {
     cv->brokenpending = cv->brokenpending + 1;

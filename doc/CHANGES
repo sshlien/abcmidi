@@ -16643,3 +16643,14 @@ did for the others, and with %%MIDI fermatafixed fermata_broken()
 shares the change of this length between the note and the rest.
 Fixes issues #13 and #94.  New golden tests abc2midi_broken_rhythm and
 abc2midi_broken_rhythm_2 (samples/broken_rhythm.abc).
+
+yaps: grace notes take no part in a broken rhythm, as in abc2midi and
+abcmatch.  marknotestart() and marknoteend() (yapstree.c) recorded the
+grace notes, so that yaps applied the broken rhythm to a grace note:
+
+  abc           before                          now
+  c>{g}d        c3/2 d, g halved                c3/2 d/2
+  c{g}>d        c d/2, g dotted                 c3/2 d/2
+  {g}c<{GdG}e   c/2 e, the first G dotted       c/2 e3/2
+
+New golden test yaps_broken_rhythm (samples/broken_rhythm.abc).

@@ -531,6 +531,12 @@ add_golden_test(
   TUNE          2
 )
 
+# Regression test for broken rhythms drawn by yaps (see
+# samples/broken_rhythm.abc): grace notes take no part in them, so that
+# c>{g}d dots c and halves d.  yaps applied the broken rhythm to the grace
+# notes.
+add_golden_test(TYPE yaps SAMPLE broken_rhythm.abc)
+
 # Regression test for GitHub issue #79: a line of rests needs no lyrics, in
 # a voice with lyrics on its other lines (tune 1, two voices) or in a tune
 # with a single voice (tune 2), with or without an empty w: field below it
