@@ -1,0 +1,29 @@
+% Broken rhythms between notes and chords of the same written length, as
+% section 4.4 of the abc standard defines them: > dots the first one and
+% halves the second one, < does the opposite.  A staccato or !breath! note
+% keeps its written length; abc2midi plays it as a note and a rest of half
+% this length each.  Grace notes take no part in a broken rhythm, and the
+% written length of a chord is the one after its ].  abc2midi reported
+% "Cannot apply broken rhythm" for .c>d (issues #13 and #94), and yaps for
+% d2>[ce]2; yaps applied the broken rhythm to grace notes.  Tune 2 has
+% %%MIDI fermatafixed, which adds one unit length, an eighth note.
+X:1
+T:Broken rhythms between notes of the same written length
+C:abc2midi test
+M:4/4
+L:1/8
+Q:1/4=120
+K:C
+C8 |.c>d e2 f4 |c>.d e2 f4 |.c<d e2 f4 |!breath!c>d e2 f4 |c>>.d e2 f4 |
+H.c>d e2 f4 |H.c>.d e2 f4 |.c>Hd e2 f4 |d2>[ce]2 f4 |c>{g}d e2 f4 |
+{g}c<{GdG}e e2 f4 |]
+
+X:2
+T:Broken rhythms on staccato notes, fermatafixed
+C:abc2midi test
+M:4/4
+L:1/8
+Q:1/4=120
+K:C
+%%MIDI fermatafixed
+C8 |H.c>d e2 f4 |H.c>.d e2 f4 |.c>Hd e2 f4 |Hc>d e2 f4 |]
