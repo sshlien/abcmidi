@@ -16716,3 +16716,12 @@ without spaces, as one word that abc2midi ignores.  With -t 2:
 
 New golden test abc2abc_key_modifiers_transposed
 (samples/key_modifiers.abc).
+
+abc2midi, abc2abc, yaps and abcmatch: the drum clef perc may be written
+without clef=, as section 4.6 of the abc standard 2.1 allows: its example
+K:perc stafflines=1 got the warning "Ignoring string 'perc' in K: field",
+and abc2abc -t dropped perc.  perc moves from the clefs that
+get_extended_clef_details() (music_utils.c) recognizes only after clef=
+to those of get_standard_clef(); it is still played and drawn as a
+treble clef.  The golden tests abc2midi_key_specifiers and
+abc2abc_key_specifiers_transposed have K:G perc stafflines=1.

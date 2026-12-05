@@ -6,7 +6,9 @@
 % m of K:A m=c as the minor mode (GitHub issue #54).  Each bar played with
 % the key signature is followed by the same bar with the accidentals
 % written on the notes, which must play the same pitches.  abc2abc -t 2
-% keeps the specifiers in the K: fields it writes.
+% keeps the specifiers in the K: fields it writes.  The drum clef perc
+% may be written without clef=, as in K:G perc stafflines=1, the example
+% of the standard, where it got the warning "Ignoring string 'perc'".
 X:1
 T:Clef line specifiers in K:
 C:abc2midi test
@@ -26,3 +28,5 @@ K:Amaj =f mozart:noteC=snare-drum m=B
 G d c f|^G =d ^c =f|
 K:Bm
 d A G d|=d =A =G =d|
+K:Amaj clef=perc stafflines=1
+G d c f|^G =d ^c ^f|
