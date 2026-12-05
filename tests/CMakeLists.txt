@@ -518,6 +518,19 @@ add_golden_test(
   TUNE          2
 )
 
+# Regression test for GitHub issues #13 and #94: a broken rhythm on a
+# staccato or !breath! note, as in .c>d, which abc2midi plays as a note and
+# a rest (see samples/broken_rhythm.abc).  abc2midi compared the length of
+# the note only, and reported "Cannot apply broken rhythm".  Tune 2 has
+# staccato notes with a fermata and %%MIDI fermatafixed.
+add_golden_test(TYPE abc2midi SAMPLE broken_rhythm.abc)
+add_golden_test(
+  TYPE          abc2midi
+  SAMPLE        broken_rhythm.abc
+  NAME          abc2midi_broken_rhythm_2
+  TUNE          2
+)
+
 # Regression test for GitHub issue #79: a line of rests needs no lyrics, in
 # a voice with lyrics on its other lines (tune 1, two voices) or in a tune
 # with a single voice (tune 2), with or without an empty w: field below it

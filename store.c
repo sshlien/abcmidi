@@ -3415,12 +3415,23 @@ static void fermata_broken(int start, int end, int ext_num, int ext_denom,
 {
   int j;
   int change_num, change_denom;
+  int pieces;
 
   if (ext_num == 0) return;
   /* ext*a/b - ext */
   change_num = ext_num*(a - b);
   change_denom = ext_denom*b;
   if (fermata_fixed) {
+    /* the notes of a chord are played together, but the note and the
+       rest of a staccato note one after the other: they share the change
+       [RK] 2026-12-05 */
+    pieces = 0;
+    if ((feature[start] == NOTE) || (feature[start] == REST)) {
+      for (j = start; j <= end; j++) {
+        if ((feature[j] == NOTE) || (feature[j] == REST)) pieces++;
+      };
+    };
+    if (pieces > 1) change_denom = change_denom*pieces;
     for (j = start; j <= end; j++) {
       if ((feature[j] == NOTE) || (feature[j] == REST) ||
           (feature[j] == CHORDOFF) || (feature[j] == CHORDOFFEX)) {
@@ -3430,6 +3441,27 @@ static void fermata_broken(int start, int end, int ext_num, int ext_denom,
   } else {
     addfract(&v->fermata_num, &v->fermata_denom, change_num, change_denom);
   };
+}
+
+static void written_length(int start, int end, int ext_num, int ext_denom,
+                           int *n, int *d)
+/* The length written in the abc of the note or rest made of the features
+ * from start to end, which a fermata had lengthened by ext_num/ext_denom:
+ * the sum of their lengths, as a staccato note is a note and a rest of
+ * half its length each, without the length that the fermata added.  A
+ * chord starts with CHORDON, which has no length.  [RK] 2026-12-05 */
+{
+  int j;
+
+  *n = num[start];
+  *d = denom[start];
+  if ((feature[start] != NOTE) && (feature[start] != REST)) return;
+  for (j = start + 1; j <= end; j++) {
+    if ((feature[j] == NOTE) || (feature[j] == REST)) {
+      addfract(n, d, num[j], denom[j]);
+    };
+  };
+  addfract(n, d, -ext_num, ext_denom);
 }
 
 static void brokenadjust()
@@ -3467,21 +3499,11 @@ static void brokenadjust()
       (v->thisstart == -1) || (v->thisend == -1)) {
     failed = 1;
   } else {
-    /* check for same length notes, as written: without the length that
-       a fermata added to a note or rest.  A chord starts with CHORDON,
-       which has no length. [RK] 2026-11-20 */
-    last_num = num[v->laststart];
-    last_denom = denom[v->laststart];
-    this_num = num[v->thisstart];
-    this_denom = denom[v->thisstart];
-    if ((feature[v->laststart] == NOTE) || (feature[v->laststart] == REST)) {
-      addfract(&last_num, &last_denom,
-               -v->last_fermata_num, v->last_fermata_denom);
-    };
-    if ((feature[v->thisstart] == NOTE) || (feature[v->thisstart] == REST)) {
-      addfract(&this_num, &this_denom,
-               -v->this_fermata_num, v->this_fermata_denom);
-    };
+    /* check for same length notes, as written [RK] 2026-12-05 */
+    written_length(v->laststart, v->lastend, v->last_fermata_num,
+                   v->last_fermata_denom, &last_num, &last_denom);
+    written_length(v->thisstart, v->thisend, v->this_fermata_num,
+                   v->this_fermata_denom, &this_num, &this_denom);
     if ((last_num*this_denom) != (this_num*last_denom)) {
       failed = 1;
     };
@@ -3518,9 +3540,12 @@ static void marknotestart()
   v->thisstart = notes-1;
   v->last_fermata_num = v->this_fermata_num; /* [RK] 2026-11-20 */
   v->last_fermata_denom = v->this_fermata_denom;
-  /* set by marknote(), fermata_on_chord() or fix_enclosed_note_lengths() */
-  v->this_fermata_num = 0;
-  v->this_fermata_denom = 1;
+  /* the length that a fermata added to the note or rest that starts,
+     from fermata_length(), also for a staccato note; that of a chord is
+     set by fermata_on_chord() or fix_enclosed_note_lengths()
+     [RK] 2026-12-05 */
+  v->this_fermata_num = v->note_fermata_num;
+  v->this_fermata_denom = v->note_fermata_denom;
   v->note_fermata_num = 0;
   v->note_fermata_denom = 1;
 }
@@ -3544,15 +3569,7 @@ static void marknote()
 /* when handling a single note, not a chord, marknotestart() and */
 /* marknoteend() can be called together */
 {
-  int ext_num, ext_denom; /* [RK] 2026-11-20 */
-
-  /* the fermata of this note or rest; the staccato notes, made of a note
-     and a rest, do not come here */
-  ext_num = v->note_fermata_num; /* [RK] 2026-11-20 */
-  ext_denom = v->note_fermata_denom;
   marknotestart();
-  v->this_fermata_num = ext_num; /* [RK] 2026-11-20 */
-  v->this_fermata_denom = ext_denom;
   marknoteend();
 }
 

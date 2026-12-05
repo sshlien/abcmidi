@@ -16616,3 +16616,30 @@ played in the pickup with the new end_sequence_notes().
 Fixes issue #96.  New golden tests abc2midi_gchord_pickup and
 abc2midi_gchord_pickup_2 (samples/gchord_pickup.abc); the chords of
 the golden test abc2midi_chordname_long are played once.
+
+
+December 5 2026 [RK]
+
+abc2midi: a broken rhythm applies to a staccato or !breath! note, as in
+.c>d, when the other note has the same written length, as section 4.4
+of the abc standard says.  abc2midi plays such a note as a note and a
+rest of half its length each, and brokenadjust() (store.c) compared the
+length of the note only.  With L:1/8:
+
+  abc     before                                 now
+  .c>d    error, played as .c d                  .c3/2 d/2
+  c>.d    error, played as c .d                  c3/2 .d/2
+  .c<d    error, played as .c d                  .c/2 d3/2
+  c>>.d   error, played as c .d                  c7/4 .d/4
+  .c>.d   .c3/2 .d/2                             .c3/2 .d/2
+  H.c>d   .c3 d/2, bar of 17/4 units, not 4      .c3 d/2
+  .c>Hd   error, played as .c d2                 .c3/2 d
+
+The error was "Cannot apply broken rhythm. Notes not equal durations".
+written_length() (store.c) now adds the rest to the note.  The length
+that a fermata adds to a staccato note, as in H.c>d, was not recorded:
+marknotestart() now records it for every note and rest, as marknote()
+did for the others, and with %%MIDI fermatafixed fermata_broken()
+shares the change of this length between the note and the rest.
+Fixes issues #13 and #94.  New golden tests abc2midi_broken_rhythm and
+abc2midi_broken_rhythm_2 (samples/broken_rhythm.abc).
