@@ -1322,6 +1322,55 @@ static void process_microtones (int *parsed,  char word[],
   modmicrotone[j].denom = b;
 } /* finished ^ _ */
 
+/* [RK] 2026-12-05 Reads a specifier written name=value in a K: field,
+ * such as middle=d or stafflines=1 (abc standard 2.1, section 4.6), when
+ * word is a name that parsekey() does not otherwise interpret and *s
+ * points just after it, so that the value is not read as a key signature
+ * modifier, as the =f of middle=f would be.  Appends name=value to
+ * specifiers, which abc2abc writes in the K: field of a transposed tune,
+ * and advances *s past the value.  abc2midi, yaps and abcmatch ignore the
+ * specifiers.  middle= (m= for short), stafflines= and those of other
+ * applications, named application:name (same section), are for the
+ * printed score; any other name gets a warning, except from abc2abc.
+ * Returns 0, without moving *s, when word is not a name followed by '='.
+ */
+static int
+parse_key_specifier (char **s, char *word, struct vstring *specifiers)
+{
+  char *p;
+  int start;
+  char msg[80];
+
+  if (!isalpha ((unsigned char) word[0]))
+    return 0;
+  p = *s;
+  skipspace (&p);
+  if (*p != '=')
+    return 0;
+  p = p + 1;
+  skipspace (&p);
+  if (specifiers->len > 0)
+    addch (' ', specifiers);
+  start = specifiers->len;
+  addtext (word, specifiers);
+  addch ('=', specifiers);
+  while ((*p != '\0') && (*p != ' ') && (*p != '\t'))
+    {
+      addch (*p, specifiers);
+      p = p + 1;
+    }
+  *s = p;
+  if ((fileprogram != ABC2ABC) && (casecmp (word, "middle") != 0)
+      && (casecmp (word, "m") != 0) && (casecmp (word, "stafflines") != 0)
+      && (strchr (word, ':') == NULL))
+    {
+      snprintf (msg, sizeof msg, "Ignoring string '%s' in K: field",
+                &specifiers->st[start]);
+      event_warning (msg);
+    }
+  return 1;
+}
+
 static void set_voice_from_master(int voice_num)
 {
   voice_context_t *current_voice;
@@ -1347,6 +1396,8 @@ parsekey (char *str)
  * clefstr: treble, bass, treble+8, ... 
  * octave: eg. 1,2,-1 ... 
  * transpose: 1,2 for handling certain clefs 
+ * modifiers: the key signature modifiers as written, eg "^f _B" [RK] 2026-12-05
+ * specifiers: the name=value words left, eg "middle=d stafflines=1"
  * and various flags like explict, gotoctave, gottranspose, gotclef, gotkey
  * which are all sent to abc2midi (via store.c), yaps (via yapstree), abc2abc
  * via (toabc.c), using the function call event_key().
@@ -1385,6 +1436,8 @@ parsekey (char *str)
   int a, b;			/* for microtones [SS] 2014-01-06 */
   int success;
   char c;
+  struct vstring modifiers;   /* [RK] 2026-12-05 */
+  struct vstring specifiers;  /* [RK] 2026-12-05 */
 
   clefstr[0] = (char) 0;
   modestr[0] = (char) 0;
@@ -1410,6 +1463,8 @@ parsekey (char *str)
       modmicrotone[i].denom = 0;
     };
   word[0] = 0; /* in case of empty string [SDG] 2020-06-04 */
+  initvstring (&modifiers);   /* [RK] 2026-12-05 */
+  initvstring (&specifiers);  /* [RK] 2026-12-05 */
   while (*s != '\0')
     {
       parsed = parseclef (&s, word, &gotclef, clefstr, &newclef, &cgotoctave, &coctave);
@@ -1490,7 +1545,8 @@ parsekey (char *str)
 	      skipspace (&s);
 	      moveon = readword (modestr, s);
 	      lcase (modestr);
-	      for (i = 0; i < 10; i++)
+              /* [RK] 2026-12-05 m=c is middle=c, not the mode m */
+              for (i = 0; (i < 10) && (*moveon != '='); i++)
 		{
 		  if (strncmp (modestr, mode[i], 3) == 0)
 		    {
@@ -1527,6 +1583,8 @@ parsekey (char *str)
 		};
 	    };
 	};
+      if (!parsed) /* [RK] 2026-12-05 */
+        parsed = parse_key_specifier (&s, word, &specifiers);
       if (gotkey)
 	{
 	  if (sf > 7)
@@ -1597,6 +1655,14 @@ parsekey (char *str)
    process_microtones (&parsed,  word,
         modmap, modmul, modmicrotone);
 
+      /* [RK] 2026-12-05 the modifiers as written, for abc2abc */
+      if (parsed && ((word[0] == '^') || (word[0] == '_') || (word[0] == '=')))
+        {
+          if (modifiers.len > 0)
+            addch (' ', &modifiers);
+          addtext (word, &modifiers);
+        };
+
       /* [RK] 2026-10-10 checked for every word: after the loop, only the
          last word was, so any other word was dropped without a warning. */
       if ((parsed == 0) && (strlen (word) > 0))
@@ -1619,7 +1685,9 @@ parsekey (char *str)
     }
   event_key (sf, str, modeindex, modmap, modmul, modmicrotone, gotkey,
 	     gotclef, clefstr, &newclef, octave, transpose, gotoctave, gottranspose,
-	     explict);
+             explict, modifiers.st, specifiers.st); /* [RK] 2026-12-05 */
+  freevstring (&modifiers);   /* [RK] 2026-12-05 */
+  freevstring (&specifiers);  /* [RK] 2026-12-05 */
   return (gotkey);
 }
 

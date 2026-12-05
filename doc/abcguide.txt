@@ -175,6 +175,16 @@ and in some situations it will cause abc2midi to transpose the notes
 up or down by an octave.  Recognized clefs are treble,
 bass, baritone, tenor, alto, mezzo and soprano.
 
+The specifiers middle=<pitch>, or m=<pitch> for short, and
+stafflines=<lines> of the abc standard 2.1 only change the printed
+score: abc2midi ignores them, and abc2abc keeps them when it transposes
+a tune, e.g.
+
+K:G clef=bass middle=d stafflines=5
+
+abc2midi also ignores a specifier of another application, written
+application:name=value, and any other name=value with a warning.
+
 Clefs with +8, -8:
 
 Sometimes, you will find written music where there is a treble clef (or

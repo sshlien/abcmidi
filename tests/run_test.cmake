@@ -13,6 +13,7 @@
 #
 # Optional variables:
 #   ABC2MIDI_TUNE, ABC2MIDI_ARGS - see abc2midi_to_mid() below
+#   ABC2ABC_ARGS                 - extra arguments to abc2abc (CMake list)
 #   ABC2MIDI_EXPECT_ERRORS       - true if abc2midi must exit 1 on SAMPLE
 #                                  instead of 0
 #   LAUNCHER                     - command (CMake list) that every program
@@ -155,7 +156,7 @@ elseif(TYPE STREQUAL "midi2abc")
   run_via_mid("${raw}" "${bin}" -f)
 
 elseif(TYPE STREQUAL "abc2abc")
-  run_on_sample("${raw}" "${bin}")
+  run_on_sample("${raw}" "${bin}" ${ABC2ABC_ARGS})
 
 elseif(TYPE STREQUAL "abcmatch")
   # -pitch_hist gives a short, deterministic, useful summary of the tune.

@@ -2079,7 +2079,8 @@ void event_octave(int num, int local)
 
 void event_key(int sharps, char *s, int minor, char modmap[7], int modmul[7], struct fraction modmicrotone[7], int gotkey,
           int gotclef, char *clefstr, cleftype_t *new_clef,
-          int octave, int transpose, int gotoctave, int gottranspose, int explict)
+          int octave, int transpose, int gotoctave, int gottranspose, int explict,
+          char *modifiers, char *specifiers) /* [RK] 2026-12-05 not used */
 /* A key field (K: ) has been encountered */
 {
   if (xinhead || xinbody) {
