@@ -16661,3 +16661,76 @@ before it gave this length to the notes of the chord, so that yaps
 compared d2 with a chord of one unit length, reported "Cannot apply
 broken rhythm" and drew d2 [ce]2.  It now draws d3 [ce].  The golden
 test yaps_broken_rhythm has this chord.
+
+abc2midi, abc2abc, yaps and abcmatch: the specifiers middle=, or m= for
+short, and stafflines= in a K: field (section 4.6 of the abc standard
+2.1) no longer change the key signature.  parsekey() (parseabc.c) took
+their value for the next word, so that the =f of middle=f was a natural
+F, and the m of m=c the minor mode.  With c B F G:
+
+  K: field          before                             now
+  K:D middle=f      ^c B =F G                          ^c B ^F G
+  K:Bb m=b          B flat minor and B natural:        B flat major:
+                    c =B F _G                          c _B F G
+  K:A m=c           A minor and C natural: c B F G     ^c B ^F ^G
+  K:G middle=B,     warnings for middle and =B,        no warning
+  K:G stafflines=1  warnings for stafflines and =1     no warning
+  K:D xyz=c         c B ^F G, warning for xyz          ^c B ^F G, warning
+                                                       for xyz=c
+
+parsekey() now reads name=value as one word with the new
+parse_key_specifier().  middle=, m=, stafflines= and the specifiers of
+other applications, written application:name=value, do not affect the
+playback and are ignored.  Any other name=value gets the warning
+"Ignoring string 'name=value' in K: field", except from abc2abc, which
+keeps it.  K:A m is still in A minor.
+
+abc2abc -t keeps these specifiers in the K: fields it writes.  It also
+transposes the key signature modifiers that parsekey() read, instead of
+every ^, _ and = of the K: field: the = of middle=f, clef=treble or
+stafflines=1 was transposed as a natural, or gave the error "expecting
+A-G or a-g after accidental in key modifier".  With -t 2:
+
+  K: field             before                  now
+  K:D middle=f ^g      K:Emaj =g^a             K:Emaj ^a middle=f
+  K:A m=c              K:Bm =d                 K:Bmaj m=c
+  K:D clef=treble ^g   error, then             K:Emaj ^a clef=treble
+                       K:Emaj ^a clef=treble
+  K:D stafflines=1 ^g  error, then K:Emaj ^a   K:Emaj ^a stafflines=1
+
+event_key() gets two more arguments: the modifiers as written and the
+specifiers.  Fixes issue #54.  New golden tests abc2midi_key_specifiers
+and abc2abc_key_specifiers_transposed (samples/key_specifiers.abc), the
+latter with the new ABC2ABC_ARGS option of add_golden_test(), and exit
+status test abc2midi_key_unknown_specifier (samples/key_unknown_word.abc).
+
+abc2abc -t: the key signature modifiers of a K: field are transposed one
+word at a time.  event_key() (toabc.c) read a double sharp or flat as two
+modifiers, the first of them an error, wrote the transposed modifiers in
+a buffer of 32 characters, which 16 modifiers overflowed, and wrote them
+without spaces, as one word that abc2midi ignores.  With -t 2:
+
+  K: field        before                             now
+  K:D ^^f __B     two errors, then K:Emaj ^g=c       K:Emaj ^^g _c
+  K:C _e ^g       K:Dmaj =f^a, ignored by abc2midi   K:Dmaj =f ^a
+
+New golden test abc2abc_key_modifiers_transposed
+(samples/key_modifiers.abc).
+
+abc2midi, abc2abc, yaps and abcmatch: the drum clef perc may be written
+without clef=, as section 4.6 of the abc standard 2.1 allows: its example
+K:perc stafflines=1 got the warning "Ignoring string 'perc' in K: field",
+and abc2abc -t dropped perc.  perc moves from the clefs that
+get_extended_clef_details() (music_utils.c) recognizes only after clef=
+to those of get_standard_clef(); it is still played and drawn as a
+treble clef.  The golden tests abc2midi_key_specifiers and
+abc2abc_key_specifiers_transposed have K:G perc stafflines=1.
+
+abc2midi, abc2abc, yaps and abcmatch: t= is short for transpose= in the
+K: and V: fields, as section 4.6 of the abc standard 2.1 says.
+parsetranspose() (parseabc.c) knew only transpose=: K:C t=-2 got the
+warning "Ignoring string 't=-2' in K: field" and V:1 t=-2 was ignored,
+so that both played as written instead of two semitones lower.
+abc2abc writes t=-2 of a V: field as transpose=-2, as it does in a K:
+field of a transposed tune.  New golden test
+abc2midi_transpose_abbreviation (samples/transpose_abbreviation.abc).
