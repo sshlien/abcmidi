@@ -16703,3 +16703,16 @@ specifiers.  Fixes issue #54.  New golden tests abc2midi_key_specifiers
 and abc2abc_key_specifiers_transposed (samples/key_specifiers.abc), the
 latter with the new ABC2ABC_ARGS option of add_golden_test(), and exit
 status test abc2midi_key_unknown_specifier (samples/key_unknown_word.abc).
+
+abc2abc -t: the key signature modifiers of a K: field are transposed one
+word at a time.  event_key() (toabc.c) read a double sharp or flat as two
+modifiers, the first of them an error, wrote the transposed modifiers in
+a buffer of 32 characters, which 16 modifiers overflowed, and wrote them
+without spaces, as one word that abc2midi ignores.  With -t 2:
+
+  K: field        before                             now
+  K:D ^^f __B     two errors, then K:Emaj ^g=c       K:Emaj ^^g _c
+  K:C _e ^g       K:Dmaj =f^a, ignored by abc2midi   K:Dmaj =f ^a
+
+New golden test abc2abc_key_modifiers_transposed
+(samples/key_modifiers.abc).
