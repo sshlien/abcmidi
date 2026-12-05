@@ -129,5 +129,22 @@ Time=25921  Note on, chan=1 pitch=65 vol=95
 Time=26400  Note off, chan=1 pitch=65 vol=0
 Time=26401  Note on, chan=1 pitch=72 vol=80
 Time=26880  Note off, chan=1 pitch=72 vol=0
-Time=26906  Meta event, end of track
+Time=26880  Key signature, sharp/flats=1  minor=0
+Time=26881  Note on, chan=1 pitch=66 vol=105
+Time=27360  Note off, chan=1 pitch=66 vol=0
+Time=27361  Note on, chan=1 pitch=72 vol=80
+Time=27840  Note off, chan=1 pitch=72 vol=0
+Time=27841  Note on, chan=1 pitch=71 vol=95
+Time=28320  Note off, chan=1 pitch=71 vol=0
+Time=28321  Note on, chan=1 pitch=76 vol=80
+Time=28800  Note off, chan=1 pitch=76 vol=0
+Time=28801  Note on, chan=1 pitch=66 vol=105
+Time=29280  Note off, chan=1 pitch=66 vol=0
+Time=29281  Note on, chan=1 pitch=72 vol=80
+Time=29760  Note off, chan=1 pitch=72 vol=0
+Time=29761  Note on, chan=1 pitch=71 vol=95
+Time=30240  Note off, chan=1 pitch=71 vol=0
+Time=30241  Note on, chan=1 pitch=76 vol=80
+Time=30720  Note off, chan=1 pitch=76 vol=0
+Time=30746  Meta event, end of track
 Track end
