@@ -304,6 +304,10 @@ add_golden_test(
   ABC2ABC_ARGS  -t 2
 )
 
+# t= is short for transpose= in K: and V: (see
+# samples/transpose_abbreviation.abc).
+add_golden_test(TYPE abc2midi SAMPLE transpose_abbreviation.abc)
+
 # abc2abc -t transposes double sharps and flats in K:, any number of
 # modifiers, and writes them separated by spaces (see
 # samples/key_modifiers.abc).

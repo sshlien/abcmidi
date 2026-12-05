@@ -16725,3 +16725,12 @@ get_extended_clef_details() (music_utils.c) recognizes only after clef=
 to those of get_standard_clef(); it is still played and drawn as a
 treble clef.  The golden tests abc2midi_key_specifiers and
 abc2abc_key_specifiers_transposed have K:G perc stafflines=1.
+
+abc2midi, abc2abc, yaps and abcmatch: t= is short for transpose= in the
+K: and V: fields, as section 4.6 of the abc standard 2.1 says.
+parsetranspose() (parseabc.c) knew only transpose=: K:C t=-2 got the
+warning "Ignoring string 't=-2' in K: field" and V:1 t=-2 was ignored,
+so that both played as written instead of two semitones lower.
+abc2abc writes t=-2 of a V: field as transpose=-2, as it does in a K:
+field of a transposed tune.  New golden test
+abc2midi_transpose_abbreviation (samples/transpose_abbreviation.abc).
