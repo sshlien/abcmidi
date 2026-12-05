@@ -304,6 +304,16 @@ add_golden_test(
   ABC2ABC_ARGS  -t 2
 )
 
+# abc2abc -t transposes double sharps and flats in K:, any number of
+# modifiers, and writes them separated by spaces (see
+# samples/key_modifiers.abc).
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        key_modifiers.abc
+  NAME          abc2abc_key_modifiers_transposed
+  ABC2ABC_ARGS  -t 2
+)
+
 # Regression test for the gchord codes g to k and G to K: past the last note
 # of a shorter chord they play that last note, k and K play the fifth note,
 # and a chord in lower case plays nothing (see samples/gchord_codes.abc).
