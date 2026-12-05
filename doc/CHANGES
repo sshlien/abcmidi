@@ -16654,3 +16654,10 @@ grace notes, so that yaps applied the broken rhythm to a grace note:
   {g}c<{GdG}e   c/2 e, the first G dotted       c/2 e3/2
 
 New golden test yaps_broken_rhythm (samples/broken_rhythm.abc).
+
+yaps: a broken rhythm applies to a chord with a length after its ], as
+in d2>[ce]2.  event_chordoff() (yapstree.c) applied the broken rhythm
+before it gave this length to the notes of the chord, so that yaps
+compared d2 with a chord of one unit length, reported "Cannot apply
+broken rhythm" and drew d2 [ce]2.  It now draws d3 [ce].  The golden
+test yaps_broken_rhythm has this chord.

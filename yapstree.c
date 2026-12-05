@@ -2745,9 +2745,6 @@ void event_chordoff(int chord_n, int chord_m)
     firstnote = ft->next->item.voidptr;
     /* beaming for 1st note in chord */
     beamitem(NOTE, firstnote, ft->next);
-    markchord(ft);
-    thechord->base = firstnote->base;
-    thechord->base_exp = firstnote->base_exp;
   } else {
     thechord = NULL; /* [SDG] 2020-06-04 */
     event_error("mis-formed chord");
@@ -2756,10 +2753,11 @@ void event_chordoff(int chord_n, int chord_m)
   /* a mis-formed chord, such as "[]", has no note to fix */
   if (thechord != NULL) { /* [RK] 2026-11-20 */
       fix_enclosed_note_lengths(cv->chordplace,chord_n,chord_m,&base,&base_exp);
-      if (chord_n != 1 || chord_m != 1) {
-         thechord->base = base;
-         thechord->base_exp = base_exp;
-         }
+      /* a broken rhythm applies to the length written after the ], as in
+         d2>[ce]2 [RK] 2026-12-05 */
+      markchord(ft);
+      thechord->base = firstnote->base;
+      thechord->base_exp = firstnote->base_exp;
       }
   cv->inchord = 0;
   cv->thischord = NULL;
