@@ -1567,7 +1567,8 @@ return 0;
 
 void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7], struct fraction modmicrotone[7],
           int gotkey, int gotclef, char *clefname, cleftype_t *new_clef,
-          int octave, int xtranspose, int gotoctave, int gottranspose, int explict)
+          int octave, int xtranspose, int gotoctave, int gottranspose, int explict,
+          char *modifiers, char *specifiers) /* [RK] 2026-12-05 */
 {
   static char* keys[12] = {"Db", "Ab", "Eb", "Bb", "F", "C", 
                            "G", "D", "A", "E", "B", "F#"};
@@ -1616,15 +1617,16 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
         trans_string[k++] = ' ';
         xmult = 1;
         xoctave = 1;
-        slength = strlen(s);
-        /*printf("length of s = %d\n",slength);*/
+        /* [RK] 2026-12-05 the modifiers, not the whole K: field, where
+           the = of middle=f or clef=treble is not a modifier */
+        slength = strlen(modifiers);
         for (i = 0; i<slength;i++) {
-           switch (*(s+i)) {
+           switch (*(modifiers+i)) {
                case '^':
                case '_':
                case '=':
                   /*printf("%c%c\n",*(s+i),*(s+i+1)); */
-                  xnote = *(s+i+1);
+                  xnote = *(modifiers+i+1); /* [RK] 2026-12-05 */
                   if (xnote >= 'A' && xnote <= 'G') {
                      xnote = xnote + 'a' - 'A';
                      xoctave = 0;
@@ -1633,7 +1635,7 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
                       event_error ("expecting A-G or a-g after accidental in key modifier");
                       break;
                       }
-                  transpose_note(*(s+i),xmult, xnote, xoctave, transpose,
+                  transpose_note(*(modifiers+i),xmult, xnote, xoctave, transpose, /* [RK] 2026-12-05 */
                     &accidental, &mult, &note, &octave);
                   /*printf("%c%c\n",accidental,note); */
                   trans_string[k++] = accidental;
@@ -1678,6 +1680,10 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
     };
     if (gottranspose) {
       emit_int_sprintf(" transpose=%d", xtranspose);
+    };
+    if (*specifiers != '\0') { /* [RK] 2026-12-05 */
+      emit_string(" ");
+      emit_string(specifiers);
     };
   };
   if ((xinhead) && (!xinbody)) {

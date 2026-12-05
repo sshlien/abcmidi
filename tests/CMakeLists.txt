@@ -92,6 +92,9 @@ endforeach()
 # Optional ABC2MIDI_ARGS forwards extra arguments to the abc2midi invocation
 # (only meaningful for TYPEs that go ABC -> MIDI -> diff).
 #
+# Optional ABC2ABC_ARGS forwards extra arguments, such as -t 2, to abc2abc
+# (TYPE abc2abc only).
+#
 # Optional TUNE selects a single tune by its X: reference number from a
 # multi-tune sample file (abc2midi/mftext/midistats/midi2abc/midicopy paths).
 # Combine with NAME to give each tune-level test a distinct name, e.g.
@@ -100,7 +103,8 @@ endforeach()
 # Option EXPECT_ERRORS is for a sample on which abc2midi reports errors: it
 # must then exit 1 instead of 0 (see ABC2MIDI_ERROR_SAMPLES below).
 function(add_golden_test)
-  cmake_parse_arguments(T "EXPECT_ERRORS" "TYPE;SAMPLE;NAME;TUNE" "ABC2MIDI_ARGS" ${ARGN})
+  cmake_parse_arguments(T "EXPECT_ERRORS" "TYPE;SAMPLE;NAME;TUNE"
+    "ABC2MIDI_ARGS;ABC2ABC_ARGS" ${ARGN})
 
   if(T_NAME)
     set(test_name "${T_NAME}")
@@ -117,6 +121,7 @@ function(add_golden_test)
       -DGOLDEN=${GOLDEN_DIR}/${test_name}.txt
       -DTMPDIR=${TEST_TMPDIR}
       "-DABC2MIDI_ARGS=${T_ABC2MIDI_ARGS}"
+      "-DABC2ABC_ARGS=${T_ABC2ABC_ARGS}"
       "-DABC2MIDI_TUNE=${T_TUNE}"
       -DABC2MIDI_EXPECT_ERRORS=${T_EXPECT_ERRORS}
       "-DLAUNCHER=${ABCMIDI_LAUNCHER}"
@@ -286,6 +291,18 @@ add_golden_test(TYPE abc2midi SAMPLE microtone_wide.abc)
 # key signature is followed by the same bar with the microtones written on
 # the notes (see samples/key_microtone.abc).
 add_golden_test(TYPE abc2midi SAMPLE key_microtone.abc)
+
+# Regression test for GitHub issue #54: the clef line specifiers middle=,
+# m= and stafflines= in K: do not change the key signature, and abc2abc
+# keeps them in the K: fields of a transposed tune (see
+# samples/key_specifiers.abc).
+add_golden_test(TYPE abc2midi SAMPLE key_specifiers.abc)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        key_specifiers.abc
+  NAME          abc2abc_key_specifiers_transposed
+  ABC2ABC_ARGS  -t 2
+)
 
 # Regression test for the gchord codes g to k and G to K: past the last note
 # of a shorter chord they play that last note, k and K play the fifth note,
@@ -682,6 +699,15 @@ add_exit_status_test(
   SAMPLE        key_unknown_word.abc
   RC            0
   REGEX         "Warning in line-char [0-9]+-[0-9]+ : Ignoring string 'xyz' in K: field"
+)
+# An unknown name followed by = in K: is ignored with its value, which is
+# not read as a key signature modifier (GitHub issue #54).
+add_exit_status_test(
+  NAME          abc2midi_key_unknown_specifier
+  SAMPLE        key_unknown_word.abc
+  ABC2MIDI_ARGS 2
+  RC            0
+  REGEX         "Warning in line-char [0-9]+-[0-9]+ : Ignoring string 'xyz=c' in K: field"
 )
 
 # A microtone follows a single ^ or _, as in abc2svg (GitHub issue #56):

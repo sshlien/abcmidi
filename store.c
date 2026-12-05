@@ -6152,7 +6152,9 @@ void event_key(
 	int transpose,
 	int gotoctave,
 	int gottranspose,
-	int explict
+        int explict,
+        char *modifiers,  /* [RK] 2026-12-05 not used */
+        char *specifiers  /* [RK] 2026-12-05 not used */
 	)
 {
   int minor;
