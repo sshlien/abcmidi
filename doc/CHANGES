@@ -16574,3 +16574,45 @@ lyrics of another line, reported a "Line of music without lyrics" and
 wrote none of the lyrics of the voice.  Fixes issue #85.  New golden
 tests abc2midi_lyrics_parts and abc2midi_lyrics_parts_2
 (samples/lyrics_parts.abc).
+
+
+November 21 2026 [RK]
+
+abc2midi: after a pickup shorter than the first element of a gchord or
+drum string, the string starts on the next bar line.  With %%MIDI
+gchord fc in 4/4, each element lasts a half note.  After the pickup of
+"C"G2|"C"c8| (L:1/8), abc2midi played the chord c of the first full
+bar on its second beat instead of its third, and the bass note f a
+quarter note long instead of a half note.  The accompaniment of this
+bar, written as midi2abc writes it:
+
+  before   C,,2 [C,E,G,]4 z2
+  now      C,,4 [C,E,G,]4
+
+In 6/8 with %%MIDI gchord bhcb, whose elements last a dotted eighth,
+the pickup of "C"G|"C"c6| made the first b of the first full bar half
+an eighth long, h, c and the second b one eighth early, and the last
+eighth of the bar silent.  All the elements of this bar but the first
+came early by the length of the pickup.  The next bars were right, and
+so was a pickup made of whole elements, as the pickup of an eighth of
+a jig with the default gchord string of 6/8, fzcfzc, whose elements
+last an eighth.  %%MIDI drum strings behave the same, and a drum
+string of one element, as %%MIDI drum d 35, no longer plays twice at
+each bar line.  A gchord string of one element no longer plays the
+first chord of a tune twice.
+
+The notes played in a pickup also end on the bar line.  With %%MIDI
+gchord fc, the chord c of the pickup "C"G6| (L:1/8) used to sound a
+quarter note into the next bar, over its bass note f.  When a note
+played in the pickup has the pitch of a note played on the bar line,
+as the bass notes of "C"G2|"C"c8|, its note off used to end the new
+note.
+
+checkbar() (genmidi.c) and the %%MIDI gchordbars and drumbars commands
+remove the request for the next element that dogchords() and dodrums()
+queued in the pickup, with the new remove_sequence_requests()
+(queues.c).  When checkbar() restarts the string, it ends the notes
+played in the pickup with the new end_sequence_notes().
+Fixes issue #96.  New golden tests abc2midi_gchord_pickup and
+abc2midi_gchord_pickup_2 (samples/gchord_pickup.abc); the chords of
+the golden test abc2midi_chordname_long are played once.
