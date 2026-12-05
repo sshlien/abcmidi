@@ -1005,9 +1005,10 @@ parsetranspose (char **s,
                 int *gottranspose,
                 int *transpose
                 )
-/* parses string transpose= number */
+/* parses string transpose= number, or t= number for short */
 {
-  if (casecmp (word, "transpose") != 0)
+  if ((casecmp (word, "transpose") != 0)
+      && (casecmp (word, "t") != 0)) /* [RK] 2026-12-05 */
     return 0;
   skipspace (s);
   if (**s != '=')
