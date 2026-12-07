@@ -4,12 +4,12 @@
 .SH SYNOPSIS
 midi2abc \-f \fIinfile\fP [\-xa] [\-ga]
 [\-a \fIacbeats\fP] [\-m \fItime signature\fP]
-[\-ppu \fiparts per unit\fP] [\-aul \fidenominator of unit length\fP]
-[\-gu] [\-b \fIbars\fP] [\-Q \fItempo\fP] [\-u \fipulses\fP]
-[\-k \fIkey\fP] [\-c \fIchannel\fP] [\-obpl] [\-bpl \fibars\fP] [\-bps \fPbars\fP]
-[\-o \fIfilename\fP] [\-s] [\-sr \fiunits\fP] [\-sum] [\-nb] [\-nt]
-[\-splitvoices] [\-midigram] [\-mftext] [-mftextpulses] [\-nogr] [\-title \fistring\fP]
-[\-origin \fistring\fP][\-midinotes]
+[\-ppu \fIparts per unit\fP] [\-aul \fIdenominator of unit length\fP]
+[\-gu] [\-b \fIbars\fP] [\-Q \fItempo\fP] [\-u \fIpulses\fP]
+[\-k \fIkey\fP] [\-c \fIchannel\fP] [\-obpl] [\-bpl \fIbars\fP] [\-bps \fPbars\fP]
+[\-o \fIfilename\fP] [\-s] [\-sr \fIunits\fP] [\-sum] [\-nb] [\-nt]
+[\-splitvoices] [\-midigram] [\-mftext] [-mftextpulses] [\-nogr] [\-title \fIstring\fP]
+[\-origin \fIstring\fP][\-midinotes]
 
 
 
@@ -59,18 +59,18 @@ number of bars wanted in output
 .B -Q \fItempo\fP
 tempo in quarter\-notes per minute
 .TP
-.B -u \fipulses\fP
+.B -u \fIpulses\fP
 Allows you to specify directly the number of midi pulses per
 abc time unit.
 .TP
-.B -ppu \fiparts per abc unit length\fP
+.B -ppu \fIparts per abc unit length\fP
 Normally, the smallest note unit that midi2abc can extract
 is half the L: unit length.This is called the quantum unit.
 Thus for L: 1/8, midi2abc can extract 1/16 notes but not 1/32 notes.
 You can change this by specifying \-ppu 4 for example. The number of parts
 should be a power of 2.
 .TP
-.B -aul \fidenominator of abc unit length\fP
+.B -aul \fIdenominator of abc unit length\fP
 Normally midi2abc chooses a unit length of 1/8 or 1/16
 depending upon the time signature. For time signatures
 smaller than 3/4 the L: 1/16 is used and for larger time
@@ -129,10 +129,10 @@ to postscript converters. This option is deprecated.
 (No note grouping.) Inserts a space between all notes. It makes
 a less pretty postscript file but it is easier to edit.
 .TP
-.B -bpl \finbars\fP
+.B -bpl \fInbars\fP
 Print nbars of music on every line followed by a backslash.
 .TP
-.B -bps \finbars\fP
+.B -bps \fInbars\fP
 When nbars have been printed (including those lines joined by
 a backslash continuation) go to a new line (with no backslash).
 .TP
@@ -166,11 +166,11 @@ a graphical user interface provided by runabc.tcl.
 .B -mftextpulses
 Same as -mftext except the time units is in midi pulses.
 .TP
-.B -title \fistring\fP
+.B -title \fIstring\fP
 Replaces the default title field following T: with
 the given string.
 .TP
-.B -origin \fistring\fP
+.B -origin \fIstring\fP
 Adds an O: field with the given string.
 .TP
 .B -midinotes
