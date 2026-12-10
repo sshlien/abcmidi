@@ -16789,3 +16789,10 @@ abc2abc -t: a double sharp or flat that becomes a triple one was written
 as a single one: ^^B became ^c with -t 2, as c is sharp in D major.  It
 is now ^3c, three semitones above C, as abc has no triple accidental.
 samples/transpose_chords.abc has such notes.
+
+yaps: the notes with a microtone were drawn without an accidental.  They
+now have the quarter tone signs for 1/2 and 3/2 of a sharp or a flat, and
+a sharp or a flat with the microtone written above it for the others.
+The microtones of the key signature are still drawn as sharps and flats
+(issue #104).  Fixes issue #55, with the changes to abc2abc above.  New
+golden test yaps_microtone_notes.

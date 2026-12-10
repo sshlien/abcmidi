@@ -574,6 +574,59 @@ fill
 /dsh { % usage: dx dsh  - double sharp relative to head
  neg x add y dsh0 } bind def
 
+/mtl {  % usage: x y (str) size mtl  - microtone above an accidental
+  /Helvetica exch selectfont 3 1 roll moveto
+  dup stringwidth pop 2 div neg 0 rmoveto show
+ } bind def
+
+/qsh0 {  % usage:  x y qsh0  - quarter tone sharp, with one stem
+  moveto
+  1.80 2.67 rmoveto
+  0.00 2.17 rlineto
+  -3.60 -1.00 rlineto
+  0.00 -2.17 rlineto
+  3.60 1.00 rlineto
+  0.00 -6.50 rmoveto
+  0.00 2.17 rlineto
+  -3.60 -1.00 rlineto
+  0.00 -2.17 rlineto
+  3.60 1.00 rlineto
+  currentpoint fill moveto
+  -1.80 -3.94 rmoveto
+  0.00 15.53 rlineto
+  stroke
+ } bind def
+
+/tsh0 {  % usage:  x y tsh0  - three quarter tone sharp, with three stems
+  moveto
+  3.70 3.19 rmoveto
+  0.00 2.17 rlineto
+  -7.40 -2.05 rlineto
+  0.00 -2.17 rlineto
+  7.40 2.05 rlineto
+  0.00 -6.50 rmoveto
+  0.00 2.17 rlineto
+  -7.40 -2.05 rlineto
+  0.00 -2.17 rlineto
+  7.40 2.05 rlineto
+  currentpoint fill moveto
+  -1.30 -3.79 rmoveto
+  0.00 15.53 rlineto
+  currentpoint stroke moveto
+  -2.40 -16.19 rmoveto
+  0.00 15.53 rlineto
+  currentpoint stroke moveto
+  -2.40 -16.19 rmoveto
+  0.00 15.53 rlineto
+  stroke
+ } bind def
+
+/qft0 {  % usage:  x y qft0  - quarter tone flat, a reversed flat
+  gsave translate -1 1 scale 0 0 ft0 grestore } bind def
+
+/tft0 {  % usage:  x y tft0  - three quarter tone flat, reversed and normal
+  gsave translate 2.2 0 ftx -1 1 scale 2.2 0 ftx grestore } bind def
+
 % Section 8 - Guitar Chords
 
 /gc { % usage: x y (str) gc  -- draw guitar chord string

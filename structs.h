@@ -74,6 +74,10 @@ struct llist {
 struct note {
   char* accents;
   char accidental;
+  struct fract microtone; /* size of a microtone, such as 3/4 for _3/4D, or
+                             num = 0; accidental is then ^ or _, and denom
+                             is 0 for an integer microtone, such as _3D
+                             [RK] 2026-12-10 */
   int fliphead;
   int acc_offset;
   int mult;

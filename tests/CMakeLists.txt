@@ -294,7 +294,8 @@ add_golden_test(TYPE abc2midi SAMPLE key_microtone.abc)
 
 # Regression test for GitHub issue #55: abc2abc keeps the microtones of the
 # notes, also with -t, -nokeys and -nokeyf, and transposes those of the key
-# signature (see samples/microtone_notes.abc and samples/key_microtone.abc).
+# signature, and yaps draws those of the notes (see
+# samples/microtone_notes.abc and samples/key_microtone.abc).
 add_golden_test(TYPE abc2midi SAMPLE microtone_notes.abc)
 add_golden_test(TYPE abc2abc  SAMPLE microtone_notes.abc)
 add_golden_test(
@@ -321,6 +322,7 @@ add_golden_test(
   NAME          abc2abc_key_microtone_transposed
   ABC2ABC_ARGS  -t 2
 )
+add_golden_test(TYPE yaps SAMPLE microtone_notes.abc)
 
 # abc2abc -t on an empty or a long chord symbol, and on a double sharp or
 # flat that becomes a triple one (see samples/transpose_chords.abc).

@@ -922,12 +922,56 @@ static void sizerest(struct rest* r, struct feature* ft)
   };
 }
 
-static int acc_upsize(char ch)
+static int microtone_label(struct note* n, char label[], int labelsize)
+/* [RK] 2026-12-10 returns 1 and sets label[] if the microtone of the note is
+   written as a number above its sharp or flat, and 0 if the note has no
+   microtone or if it is 1/2 or 3/2, which has a quarter tone sign */
+{
+  int num, denom;
+
+  num = n->microtone.num;
+  denom = n->microtone.denom;
+  if (num == 0) {
+    return(0);
+  };
+  if (denom == 0) {
+    snprintf(label, labelsize, "%d", num);
+    return(1);
+  };
+  if ((2*num == denom) || (2*num == 3*denom)) {
+    return(0);
+  };
+  snprintf(label, labelsize, "%d/%d", num, denom);
+  return(1);
+}
+
+static void draw_microtone(struct note* n, double x, double y, double size)
+/* [RK] 2026-12-10 draw the accidental of a note which has a microtone */
+{
+  char label[30];
+  int flat;
+
+  flat = (n->accidental == '_');
+  fprintf(f, " gsave %.1f %.1f translate %.1f dup scale 0 0", x, y, size);
+  if (microtone_label(n, label, sizeof(label))) {
+    fprintf(f, " %s 0 %.1f (%s) %.1f mtl", flat ? "ft0" : "sh0",
+            (double) (flat ? FLT_UP : SH_UP) + MICROTONE_HT - MICROTONE_PTS,
+            label, MICROTONE_PTS);
+  } else if (n->microtone.num < n->microtone.denom) {
+    fprintf(f, " %s", flat ? "qft0" : "qsh0");
+  } else {
+    fprintf(f, " %s", flat ? "tft0" : "tsh0");
+  };
+  fprintf(f, " grestore");
+}
+
+static int acc_upsize(struct note* n)
 /* returns height above note of accent */
 {
   int size;
+  char label[30];
 
-  switch (ch) {
+  switch (n->accidental) {
   case '=':
     size = NAT_UP;
     break;
@@ -940,6 +984,9 @@ static int acc_upsize(char ch)
   default:
     size = 0;
     break;
+  };
+  if (microtone_label(n, label, sizeof(label))) { /* [RK] 2026-12-10 */
+    size = size + MICROTONE_HT;
   };
   return(size);
 }
@@ -1016,6 +1063,7 @@ static void sizenote(struct note* n, struct feature* f, int ingrace)
 {
   double width;
   char* decorators;
+  char label[30]; /* [RK] 2026-12-10 */
   int i;
 
   f->ydown = (float) TONE_HT*(n->y - 2);
@@ -1049,10 +1097,16 @@ static void sizenote(struct note* n, struct feature* f, int ingrace)
   };
   if (n->accidental != ' ') {
     f->xleft = (float) HALF_HEAD + (float) ACC_OFFSET + (n->acc_offset-1) * (float) ACC_OFFSET2;
+    if (microtone_label(n, label, sizeof(label))) { /* [RK] 2026-12-10 */
+      width = stringwidth(label, MICROTONE_PTS, 3)/2.0;
+      if (width > HALF_HEAD) {
+        f->xleft = f->xleft + (float) (width - HALF_HEAD);
+      };
+    };
     if (n->stemup) {
       f->ydown = (float) TONE_HT*(n->y) - (float)(acc_downsize(n->accidental));
     } else {
-      f->yup = (float) ((float) TONE_HT*(n->y) + (double)(acc_upsize(n->accidental)));
+      f->yup = (float) ((float) TONE_HT*(n->y) + (double)(acc_upsize(n)));
     };
   };
   if (n->stemlength > 0.0) {
@@ -1122,6 +1176,8 @@ static void spacechord(struct feature* chordplace)
   int doneflip;
   int ygap[10];
   int accplace;
+  int acctop; /* [RK] 2026-12-10 */
+  char label[30];
   int i;
 
   /* first flip heads */
@@ -1161,7 +1217,11 @@ static void spacechord(struct feature* chordplace)
       if (anote->accidental != ' ') {
         /* find space for this accidental */
         accplace = 0;
-        while ((accplace <10) && (ygap[accplace] < thisy)) {
+        acctop = thisy; /* [RK] 2026-12-10 room for a microtone above it */
+        if (microtone_label(anote, label, sizeof(label))) {
+          acctop = acctop + MICROTONE_HT/TONE_HT;
+        };
+        while ((accplace <10) && (ygap[accplace] < acctop)) {
           accplace = accplace + 1;
         };
         anote->acc_offset = accplace + 1;
@@ -1756,7 +1816,9 @@ static void drawhead(struct note* n, double x, struct feature* ft)
    };   
    accspace = ACC_OFFSET + ACC_OFFSET2 * offset;
   };
-  switch (n->accidental) {
+  if (n->microtone.num != 0) { /* [RK] 2026-12-10 */
+    draw_microtone(n, notex-accspace, (double)(TONE_HT*n->y), 1.0);
+  } else switch (n->accidental) {
   case '=':
     fprintf(f, " %.1f nt", accspace);
     break;
@@ -1877,7 +1939,9 @@ static void drawgracehead(struct note* n, double x, struct feature* ft,
     fprintf(f, "%.1f %.1f %.1f gnt", x, y, n->stemlength);
     break;
   };
-  switch (n->accidental) {
+  if (n->microtone.num != 0) { /* [RK] 2026-12-10 */
+    draw_microtone(n, x-ACC_OFFSET, y, 0.7);
+  } else switch (n->accidental) {
   case '=':
     fprintf(f, " %.1f %.1f gnt0", x-ACC_OFFSET, y);
     break;
@@ -2371,7 +2435,7 @@ static void setbeams(struct feature* note[], struct chord* chording[], int m,
       min[i] = min[i] + TONE_HT;
     } else {
       if (stemup) {
-        min[i] = min[i] + (double)acc_upsize(anote->accidental);
+        min[i] = min[i] + (double)acc_upsize(anote);
       } else {
         min[i] = min[i] + (double)acc_downsize(anote->accidental);
       };
