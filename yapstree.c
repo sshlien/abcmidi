@@ -22,7 +22,7 @@
 /* yapstree.c - back-end for abc parser. */
 /* generates a data structure suitable for typeset music */
 
-#define VERSION "2.04 December 5 2026 yaps"
+#define VERSION "2.05 December 5 2026 yaps"
 #include <stdio.h>
 #ifdef USE_INDEX
 #define strchr index
@@ -2079,7 +2079,8 @@ void event_octave(int num, int local)
 
 void event_key(int sharps, char *s, int minor, char modmap[7], int modmul[7], struct fraction modmicrotone[7], int gotkey,
           int gotclef, char *clefstr, cleftype_t *new_clef,
-          int octave, int transpose, int gotoctave, int gottranspose, int explict)
+          int octave, int transpose, int gotoctave, int gottranspose, int explict,
+          char *modifiers, char *specifiers) /* [RK] 2026-12-05 not used */
 /* A key field (K: ) has been encountered */
 {
   if (xinhead || xinbody) {

@@ -1,0 +1,32 @@
+% Clef line specifiers in a K: field (abc standard 2.1, section 4.6):
+% middle=<pitch>, or m=<pitch> for short, and stafflines=<lines> do not
+% affect the playback, nor does a specifier of another application,
+% written application:name=value.  parsekey() (parseabc.c) read the =f of
+% middle=f as a key signature modifier, so that F played natural, and the
+% m of K:A m=c as the minor mode (GitHub issue #54).  Each bar played with
+% the key signature is followed by the same bar with the accidentals
+% written on the notes, which must play the same pitches.  abc2abc -t 2
+% keeps the specifiers in the K: fields it writes.  The drum clef perc
+% may be written without clef=, as in K:G perc stafflines=1, the example
+% of the standard, where it got the warning "Ignoring string 'perc'".
+X:1
+T:Clef line specifiers in K:
+C:abc2midi test
+M:4/4
+L:1/4
+K:Emaj middle=f
+G d A c|^G ^d =A ^c|
+K:Cmaj m=b
+c f G B|=c =f =G =B|
+K:Bmaj m=c
+d A G d|^d ^A ^G ^d|
+K:Amaj middle=B,
+G d c f|^G =d ^c ^f|
+K:Emaj ^a stafflines=1
+G A d e|^G ^A ^d =e|
+K:Amaj =f mozart:noteC=snare-drum m=B
+G d c f|^G =d ^c =f|
+K:Bm
+d A G d|=d =A =G =d|
+K:Amaj clef=perc stafflines=1
+G d c f|^G =d ^c ^f|
