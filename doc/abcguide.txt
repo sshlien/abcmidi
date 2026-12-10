@@ -359,6 +359,10 @@ whole semitones, the rest going to the pitchwheel.
 Microtones may be placed between tied notes, producing a pitch
 bend effect. eg G- ^/G.
 
+abc2abc keeps the microtones and writes them as full fractions: ^/C
+becomes ^1/2C. When it transposes, the sharps and flats of the new key
+signature are included: ^/B in C major becomes ^3/2c in D major.
+
 Microtones were introduced into abcmidi in March 2005.
 
 

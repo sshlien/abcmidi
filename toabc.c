@@ -149,12 +149,25 @@ struct abctext* tail;
 extern int modekeyshift[];
 int basemap[7], workmap[7]; /* for -nokey and pitchof() */
 int  workmul[7];
+
+/* [RK] 2026-12-10 Microtone of a note, such as ^3/4F: the note is raised by
+   num/denom of a sharp above its natural pitch, or lowered when num < 0.
+   num is 0 for a note without a microtone.  denom is 0 for an integer
+   microtone, such as ^3F, which counts steps of %%MIDI temperamentequal,
+   or semitones without it. */
+struct fract notetone;    /* microtone of the note being parsed */
+/* like basemap[] and workmap[], for -nokeys and -nokeyf */
+int basemul[7];
+struct fract basetone[7], worktone[7];
+int sharp_steps = 1; /* value of a sharp as an integer microtone */
+extern int microtone; /* from parseabc.c, does the note have a microtone ? */
+
 void copymap();
-void printpitch(int);
+void printpitch(int pitch, struct fract tone);
 void setup_sharps_flats (int sf);
 int pitchof(char note,int accidental,int mult,int octave);
 void transpose_note(char xaccidental,int xmult,char xnote,int xoctave,int transpose,
-    char* accidental, int* mult, char* note, int* octave);
+    char* accidental, int* mult, char* note, int* octave, struct fract* tone);
 
 
 static int purgespace(char *p)
@@ -875,6 +888,27 @@ void event_comment(char *s)
   inmusic = 0;
 }
 
+/* [RK] 2026-12-10 number of steps of a sharp in %%MIDI temperamentequal
+   <ndiv> [octave_cents] [fifth_steps] [sharp_steps], computed from its
+   arguments as event_midi() (store.c) does: a sharp is 7 fifths minus 4
+   octaves, and a fifth is by default the 3rd harmonic, 1901.955 cents,
+   minus an octave */
+static int equal_temperament_sharp(char *arguments)
+{
+  double octave;
+  int narg, ndiv, fifth, sharp;
+
+  octave = 1200.0;
+  fifth = 0;
+  narg = sscanf(arguments, " %d %lf %d %d", &ndiv, &octave, &fifth, &sharp);
+  if ((narg < 1) || (octave <= 0.0)) return 1;
+  if (narg == 4) return sharp;
+  if (fifth <= 0) {
+    fifth = (int) (0.5 + (1901.955 - octave) * ndiv / octave);
+  };
+  return 7*fifth - 4*ndiv;
+}
+
 /* [JA] 2024-04-30 */
 void event_specific(char *package, char *s, int in_I)
 {
@@ -895,6 +929,13 @@ void event_specific(char *package, char *s, int in_I)
   p = s;
   skipspace(&p);
   readstr(command, &p, 40);
+  /* [RK] 2026-12-10 */
+  if (strcmp(command, "temperamentequal") == 0) {
+    sharp_steps = equal_temperament_sharp(p);
+  } else if ((strcmp(command, "temperamentlinear") == 0) ||
+             (strcmp(command, "temperamentnormal") == 0)) {
+    sharp_steps = 1;
+  };
   if (strcmp(command, "channel") != 0) return;
   skipspace(&p);
   ch = readnump(&p);
@@ -1300,6 +1341,7 @@ void event_refno(int n)
   };
   parseron();
   xinhead = 1;
+  sharp_steps = 1; /* [RK] 2026-12-10 */
   notecount = 0;
   unitlen.num = 0;
   unitlen.denom = 1;
@@ -1487,6 +1529,29 @@ static void setmap(int sf, int map[7])
   if (sf <= -7) map['f'-'a'] = -1;
 }
 
+/* [RK] 2026-12-10 the flats and sharps of the key signature sf, with its
+   modifiers, for copymap() and pitchof() */
+static void setbasemap(int sf, char modmap[7], int modmul[7],
+                       struct fraction modmicrotone[7])
+{
+  int j;
+
+  setmap(sf, basemap);
+  for (j=0; j<7; j++) {
+    basemul[j] = 1;
+    basetone[j].num = 0;
+    if (modmap[j] == ' ') continue;
+    basemap[j] = 0;
+    if (modmicrotone[j].num != 0) {
+      basetone[j].num = modmicrotone[j].num;
+      basetone[j].denom = modmicrotone[j].denom == 1 ? 0 : modmicrotone[j].denom;
+    } else if (modmap[j] != '=') {
+      basemap[j] = modmap[j] == '_' ? -1 : 1;
+      basemul[j] = modmul[j];
+    };
+  };
+}
+
 static void start_tune()
 {
   parseron();
@@ -1561,6 +1626,32 @@ for (i=0;i<7;i++)
 return 0;
 }
 
+/* [RK] 2026-12-10 raise a microtone by a number of sharps, or lower it by
+   flats when sharps < 0 */
+static void shift_microtone(struct fract *tone, int sharps)
+{
+  tone->num += sharps * (tone->denom == 0 ? sharp_steps : tone->denom);
+}
+
+#define MICROTONE_SIZE 40
+
+/* [RK] 2026-12-10 write the abc notation of a microtone in text, which has
+   MICROTONE_SIZE characters.  The fraction is written in full, ^1/2 and
+   not ^/, as every abc program that reads microtones accepts it. */
+static void microtone_to_text(struct fract tone, char *text)
+{
+  char accidental;
+  int size;
+
+  accidental = tone.num < 0 ? '_' : '^';
+  size = tone.num < 0 ? -tone.num : tone.num;
+  if (tone.denom == 0) {
+    snprintf(text, MICROTONE_SIZE, "%c%d", accidental, size);
+  } else {
+    snprintf(text, MICROTONE_SIZE, "%c%d/%d", accidental, size, tone.denom);
+  };
+}
+
 
 /* end of [SS] 2011-02-15 */
 
@@ -1577,9 +1668,12 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
   /* [SS] 2016-05-05 */
   int xmult,xoctave;
   int mult;
+  int modoctave; /* [RK] 2026-12-10 octave is the one of octave= */
   char accidental,note,xnote;
   struct vstring trans_string; /* [RK] 2026-12-05 */
   char *p;
+  char *q; /* [RK] 2026-12-10 */
+  char text[MICROTONE_SIZE]; /* [RK] 2026-12-10 */
 
 
   if (!xinbody && passthru) {print_inputline_nolinefeed(); /* [SS] 2011-06-10 */
@@ -1592,7 +1686,7 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
                             }
   initvstring(&trans_string); /* [RK] 2026-12-05 */
   if (gotkey) {
-    setmap(sharps, basemap); /* required by copymap and pitchof */
+    setbasemap(sharps, modmap, modmul, modmicrotone); /* [RK] 2026-12-10 */
     setmap(sharps, oldtable);
     copymap();
     newkey = (sharps+7*transpose)%12;
@@ -1615,33 +1709,48 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
     if  (modmap_not_empty (modmap)) {
         /* [RK] 2026-12-05 each word of modifiers is a modifier as written:
            an accidental, doubled for a double sharp or flat, and a note,
-           such as ^f, __B or =c.  Each transposed modifier is written
-           after a space, as parsekey() reads ^a^b as a single word */
+           such as ^f, __B or =c, or a microtone and a note, such as _/B
+           or ^3/4f.  Each transposed modifier is written after a space,
+           as parsekey() reads ^a^b as a single word */
         p = modifiers;
         while (*p != '\0') {
           if (*p == ' ') {
             p++;
             continue;
           }
+          /* [RK] 2026-12-10 q is the note, after the microtone if any */
           xmult = 1;
-          if ((p[1] == p[0]) && (p[0] != '='))
-            xmult = 2;
-          xnote = p[xmult];
+          notetone.num = 0;
+          q = p + 1;
+          if (p[0] != '=') {
+            if (*q == p[0]) {
+              xmult = 2;
+              q++;
+            } else {
+              ismicrotone(&q, p[0] == '_' ? -1 : 1); /* sets notetone */
+            }
+          }
+          xnote = *q;
           xoctave = 1;
           if (xnote >= 'A' && xnote <= 'G') {
             xnote = xnote + 'a' - 'A';
             xoctave = 0;
           }
           if (xnote < 'a' || xnote > 'g' ||
-              (p[xmult + 1] != ' ' && p[xmult + 1] != '\0')) {
+              (q[1] != ' ' && q[1] != '\0')) {
             event_error ("expecting A-G or a-g after accidental in key modifier");
           } else {
             transpose_note(p[0], xmult, xnote, xoctave, transpose,
-              &accidental, &mult, &note, &octave);
+              &accidental, &mult, &note, &modoctave, &notetone);
             addch(' ', &trans_string);
-            addch(accidental, &trans_string);
-            if (mult == 2)
+            if (notetone.num != 0) { /* [RK] 2026-12-10 */
+              microtone_to_text(notetone, text);
+              addtext(text, &trans_string);
+            } else {
               addch(accidental, &trans_string);
+              if (mult == 2)
+                addch(accidental, &trans_string);
+            }
             addch(note, &trans_string);
           }
           while (*p != ' ' && *p != '\0')
@@ -2240,10 +2349,11 @@ void event_lineend(char ch, int n)
 
 
 /* [SS] 2016-05-05 */
-/* This function is used to transpose the key signature modifiers. */
-/* The code was borrowed from event_note1().                       */
+/* This function is used to transpose the notes and the key signature */
+/* modifiers.  tone is the microtone, transposed in place: a note that */
+/* has one has no other accidental. [RK] 2026-12-10                    */
 void transpose_note(char xaccidental, int xmult, char xnote, int xoctave, int transpose,
-    char *accidental, int *mult, char *note, int *octave)
+    char *accidental, int *mult, char *note, int *octave, struct fract *tone)
 {
   *mult = 0; 
   if (transpose == 0 || drumchan) {
@@ -2266,7 +2376,12 @@ void transpose_note(char xaccidental, int xmult, char xnote, int xoctave, int tr
       *octave = *octave - 1;
     };
     *note = *(anoctave+newval);
-    if (xaccidental == ' ') {
+    if (tone->num != 0) { /* [RK] 2026-12-10 */
+      shift_microtone(tone, newtable[(int)anoctave[newval] - (int)'a'] -
+                            oldtable[(int)anoctave[val] - (int)'a']);
+      *mult = 1;
+      *accidental = tone->num == 0 ? '=' : ' ';
+    } else if (xaccidental == ' ') {
       *accidental = ' ';
     } else {
       switch (xaccidental) {
@@ -2352,58 +2467,11 @@ void event_note1(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
   char accidental, note;
   int octave;
   int prev_tuplenotes;
+  char text[MICROTONE_SIZE]; /* [RK] 2026-12-10 */
 
-  mult = 0;  /* [SS] 2006-10-27 */
-  if (transpose == 0 || drumchan) {
-    accidental = xaccidental;
-    mult = xmult;
-    note = xnote;
-    octave = xoctave;
-  } else {
-    int val, newval;
-    int acc = 0; /* [SDG] 2020-06-03 */
-    char *anoctave = "cdefgab";
-
-    octave = xoctave;
-    val = (int) (strchr(anoctave, xnote) - anoctave);
-    newval = val + lines;
-    octave = octave + (newval/7);
-    newval = newval % 7;
-    if (newval < 0) {
-      newval = newval + 7;
-      octave = octave - 1;
-    };
-    note = *(anoctave+newval);
-    if (xaccidental == ' ') {
-      accidental = ' ';
-    } else {
-      switch (xaccidental) {
-      case '_':
-        acc = -xmult;
-        break;
-      case '^':
-        acc = xmult;
-        break;
-      case '=':
-        acc = 0;
-        break;
-      default:
-        event_error("Internal error");
-      };
-      acc = acc - oldtable[(int)anoctave[val] - (int)'a'] + 
-                  newtable[(int)anoctave[newval] - (int)'a'];
-      mult = 1;
-      accidental = '=';
-      if (acc > 0) {
-        accidental = '^';
-        mult = acc;
-      };
-      if (acc < 0) {
-        accidental = '_';
-        mult = -acc;
-      };
-    };
-  };    
+  /* [RK] 2026-12-10 */
+  transpose_note(xaccidental, xmult, xnote, xoctave, transpose,
+                 &accidental, &mult, &note, &octave, &notetone);
   if (!ingrace) {
     notecount = notecount + 1;
   };
@@ -2412,11 +2480,16 @@ void event_note1(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
       emit_char(decorations[t]);
     };
   };
-  if (mult == 2) {
-    emit_char(accidental);
-  };
-  if (accidental != ' ') {
-    emit_char(accidental);
+  if (notetone.num != 0) { /* [RK] 2026-12-10 */
+    microtone_to_text(notetone, text);
+    emit_string(text);
+  } else {
+    if (mult == 2) {
+      emit_char(accidental);
+    };
+    if (accidental != ' ') {
+      emit_char(accidental);
+    };
   };
   if (octave >= 1) {
     emit_char(note);
@@ -2453,11 +2526,17 @@ void event_note1(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
   };
 }
 
-/* these functions are here to satisfy the linker */
+/* [RK] 2026-12-10 the note or the key signature modifier being parsed has
+   the microtone a/b, or a when b is 0, above (dir = 1) or below (dir = -1)
+   its natural pitch.  a/1 is an integer microtone too, as in abc2midi and
+   abc2svg. */
 void event_microtone(int dir, int a, int b)
 {
+  notetone.num = dir*a;
+  notetone.denom = b == 1 ? 0 : b;
 }
 
+/* these functions are here to satisfy the linker */
 void event_temperament(char *line) {
 }
 
@@ -2511,9 +2590,13 @@ void event_note2(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
   /* if no accidental precedes, then get accidental from key signature */
   assumed_acc = oldtable[(int)anoctave[val] - (int)'a']; 
   propogate=0;
+  if (notetone.num != 0) acc = 0; /* from the natural pitch [RK] 2026-12-10 */
   midipitch = pitchof(xnote, acc, xmult, xoctave);
-  if (drumchan) printpitch(midipitch);
-  else printpitch(midipitch+transpose);
+  /* [RK] 2026-12-10 like an accidental, a microtone applies to the next
+     notes of the same pitch, until another accidental or the bar line */
+  if (acc != 10) worktone[(int)xnote - 'a'] = notetone;
+  if (!drumchan) midipitch = midipitch + transpose;
+  printpitch(midipitch, worktone[(int)xnote - 'a']);
 
   if (!ingrace) {
     notecount = notecount + 1;
@@ -2547,6 +2630,7 @@ void event_note2(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
 
 void event_note(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, int xmult, char xnote, int xoctave, int n, int m)
 {
+if (!microtone) notetone.num = 0; /* [RK] 2026-12-10 */
 if (nokey)
   event_note2(decorators, clef, xaccidental, xmult, xnote, xoctave, n, m);
 else
@@ -2644,6 +2728,8 @@ int pitchof(char note, int accidental, int mult, int octave)
 }
 
 int lastaccidental[7];
+struct fract lasttone[7]; /* microtone, if any, instead of lastaccidental[]
+                             [RK] 2026-12-10 */
 
 void copymap()
 /* sets up working map at the start of each bar */
@@ -2652,8 +2738,10 @@ void copymap()
 
   for (j=0; j<7; j++) {
     workmap[j] = basemap[j];
-    workmul[j] = 1;
+    workmul[j] = basemul[j]; /* [RK] 2026-12-10 */
+    worktone[j] = basetone[j];
     lastaccidental[j] = 0;
+    lasttone[j].num = 0;
   };
 }
 
@@ -2685,13 +2773,15 @@ if (sf <= -5) {flatsym[6]  = 0; flatsym[6]  =2;}
 
 
 
-void printpitch(int pitch)
-/* convert midi pitch value to abc note */
+void printpitch(int pitch, struct fract tone)
+/* convert midi pitch value to abc note, raised by the microtone tone, if
+   any [RK] 2026-12-10 */
 {
 int p;
 char keylet,symlet = '='; /* [SDG] 2020-06-03 */
 int keynum,symcod;
 char string[16];
+char text[MICROTONE_SIZE]; /* [RK] 2026-12-10 */
 p = pitch%12;
 if (useflats)
  {keynum = flatmap[p];
@@ -2721,11 +2811,29 @@ switch (symcod) {
    break;
 }
  
-if (lastaccidental[keynum] == symcod)
+/* [RK] 2026-12-10 the microtone includes the sharp or flat of the note */
+if (tone.num != 0) {
+   if (symcod == 1 || symcod == -1) shift_microtone(&tone, symcod);
+   if (tone.num == 0) {
+     symlet = '=';
+     symcod = 0;
+     }
+   }
+if (tone.num != 0) {
+   if (lasttone[keynum].num != tone.num ||
+       lasttone[keynum].denom != tone.denom) {
+     microtone_to_text(tone, text);
+     emit_string(text);
+     lasttone[keynum] = tone;
+     }
+   sprintf(string,"%c",keylet);
+   }
+else if (lastaccidental[keynum] == symcod && lasttone[keynum].num == 0)
    sprintf(string,"%c",keylet);
 else {
    sprintf(string,"%c%c", symlet, keylet);
    lastaccidental[keynum] = symcod;
+   lasttone[keynum].num = 0; /* [RK] 2026-12-10 */
    }
   emit_string(string);
 
