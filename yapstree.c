@@ -22,7 +22,7 @@
 /* yapstree.c - back-end for abc parser. */
 /* generates a data structure suitable for typeset music */
 
-#define VERSION "2.05 December 5 2026 yaps"
+#define VERSION "2.06 December 10 2026 yaps"
 #include <stdio.h>
 #ifdef USE_INDEX
 #define strchr index
