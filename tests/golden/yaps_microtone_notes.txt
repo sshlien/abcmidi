@@ -1069,7 +1069,7 @@ gsave 0 0.0 T
 465.8 3.0 hd gsave 456.2 3.0 translate 1.0 dup scale 0 0 qsh0 grestore
  20.0 su
 
-495.5 15.0 14.0 gn1 485.9 15.0 gds0h
+495.5 15.0 14.0 gn1 485.9 15.0 gds0
 
 524.1 3.0 hd 9.6 sh
  20.0 su
