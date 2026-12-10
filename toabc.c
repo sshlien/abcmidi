@@ -2134,7 +2134,9 @@ void event_handle_gchord(char *s)
 /* deals with an accompaniment (guitar) chord */
 /* either copies it straight out or transposes it */
 {
-  char newchord[50];
+  /* [RK] 2026-12-10 the loop below ends once 49 characters are written, and
+     writes at most 3 characters at a time, as C## */
+  char newchord[52];
   static int offset[7] = {9, 11, 0, 2, 4, 5, 7};
   static char* sharproots[12] = {"C", "C#", "D", "D#", "E", "F",
                             "F#", "G", "G#", "A", "A#", "B"};
@@ -2170,6 +2172,7 @@ void event_handle_gchord(char *s)
     p = s;
     chordstart = 1;
     j = 0;
+    newchord[0] = '\0'; /* for an empty chord "" [RK] 2026-12-10 */
     while (*p != '\0') {
       if (chordstart) {
         if ((*p >= 'A') && (*p <= 'G')) {

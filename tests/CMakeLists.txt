@@ -322,6 +322,21 @@ add_golden_test(
   ABC2ABC_ARGS  -t 2
 )
 
+# abc2abc -t on an empty or a long chord symbol (see
+# samples/transpose_chords.abc).
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        transpose_chords.abc
+  NAME          abc2abc_transpose_chords_up
+  ABC2ABC_ARGS  -t 2
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        transpose_chords.abc
+  NAME          abc2abc_transpose_chords_down
+  ABC2ABC_ARGS  -t -1
+)
+
 # Regression test for GitHub issue #54: the clef line specifiers middle=,
 # m= and stafflines= in K: do not change the key signature, and abc2abc
 # keeps them in the K: fields of a transposed tune (see
