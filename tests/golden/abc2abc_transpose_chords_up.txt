@@ -1,0 +1,12 @@
+% Regression guard for abc2abc -t.  An empty chord symbol, as "", was
+% written with bytes of uninitialised memory, and a chord symbol of 48
+% characters overflowed newchord[] (toabc.c).
+X:1
+T:Chord symbols transposed
+C:abc2midi test
+M:4/4
+L:1/4
+K:Dmaj
+
+%Error : guitar chord contains too much text
+""D "A"E "D""""A/C#"F "F# (I wish you luck in this very long symbol)../F#"G|

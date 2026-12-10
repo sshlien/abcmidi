@@ -16778,3 +16778,9 @@ and abc2abc_key_microtone_transposed (samples/key_microtone.abc).
 abc2abc -nokeys and -nokeyf wrote a double sharp or flat as four
 semitones instead of two: ^^F became A, and is now G.  The golden tests
 of samples/microtone_notes.abc have a grace note ^^c.
+
+abc2abc -t: an empty chord symbol, as ""C, was written with bytes of
+uninitialised memory, and some chord symbols of 48 characters or more
+overflowed newchord[] in event_handle_gchord() (toabc.c).  New golden
+tests abc2abc_transpose_chords_up and abc2abc_transpose_chords_down
+(samples/transpose_chords.abc).
