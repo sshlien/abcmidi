@@ -16734,3 +16734,43 @@ so that both played as written instead of two semitones lower.
 abc2abc writes t=-2 of a V: field as transpose=-2, as it does in a K:
 field of a transposed tune.  New golden test
 abc2midi_transpose_abbreviation (samples/transpose_abbreviation.abc).
+
+December 10 2026 [RK]
+
+abc2abc: the microtones of the notes were dropped without a message, as
+event_microtone() (toabc.c) was empty: ^/C _3/4D became C D.  They are
+now kept, and written as full fractions, with or without -t, -nokeys or
+-nokeyf.  -t counts the sharps and flats of the old and new key
+signatures, as for an accidental:
+
+  K:C                  before    now
+  ^/C _3/4D ^1/4c      C D c     ^1/2C _3/4D ^1/4c
+  the same with -t 2   D E d     ^1/2D _3/4E ^1/4d
+  ^/B with -t 2        c         ^3/2c (c is sharp in K:Dmaj)
+
+An integer microtone such as ^3B counts steps of %%MIDI temperamentequal,
+from which abc2abc now computes the steps of a sharp: 5 steps of 53, so
+that ^3B becomes ^8c with -t 2.  Without temperamentequal it counts
+semitones.
+
+abc2abc -t also transposes the microtones of the key signature, instead
+of dropping them with the error "expecting A-G or a-g after accidental in
+key modifier", which was also printed without -t: K:G _3/4e becomes
+K:Amaj ^1/4f with -t 2.  The notes are now transposed by transpose_note(),
+of which event_note1() had a copy.
+
+abc2abc -nokeys and -nokeyf ignored the key signature modifiers: the B
+and c of K:G _/B ^c were written B and c instead of _1/2B and ^c.
+
+abc2abc -t: octave= in a K: field with modifiers was replaced by the
+octave of the last modifier: K:C ^f octave=-1 became K:Dmaj ^g octave=1.
+
+abc2abc, yaps and abcmatch no longer print "do not use integer microtone
+without calling %%MIDI temperamentequal" for a K: field such as K:C _4B:
+only abc2midi reads this command, so that the others printed the warning
+in all cases.
+
+New golden tests abc2midi_microtone_notes, abc2abc_microtone_notes,
+abc2abc_microtone_notes_transposed, abc2abc_microtone_notes_nokeys and
+abc2abc_microtone_notes_nokeyf_transposed (samples/microtone_notes.abc),
+and abc2abc_key_microtone_transposed (samples/key_microtone.abc).

@@ -1304,7 +1304,8 @@ static void process_microtones (int *parsed,  char word[],
   if (p == &word[1])
     return;
   *parsed = 1;
-  if ((b == 0) && (temperament != 1)) { /* [SS] 2020-06-25 2020-07-05 */
+  /* [RK] 2026-12-10 only abc2midi reads %%MIDI temperamentequal */
+  if ((fileprogram == ABC2MIDI) && (b == 0) && (temperament != 1)) { /* [SS] 2020-06-25 2020-07-05 */
     event_warning("do not use integer microtone without calling %%MIDI temperamentequal");
   }
   /* j indexes modmap[7]/modmicrotone[7] (note letter a-g or A-G -> 0..6) */

@@ -292,6 +292,36 @@ add_golden_test(TYPE abc2midi SAMPLE microtone_wide.abc)
 # the notes (see samples/key_microtone.abc).
 add_golden_test(TYPE abc2midi SAMPLE key_microtone.abc)
 
+# Regression test for GitHub issue #55: abc2abc keeps the microtones of the
+# notes, also with -t, -nokeys and -nokeyf, and transposes those of the key
+# signature (see samples/microtone_notes.abc and samples/key_microtone.abc).
+add_golden_test(TYPE abc2midi SAMPLE microtone_notes.abc)
+add_golden_test(TYPE abc2abc  SAMPLE microtone_notes.abc)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_transposed
+  ABC2ABC_ARGS  -t 2
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_nokeys
+  ABC2ABC_ARGS  -nokeys
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_nokeyf_transposed
+  ABC2ABC_ARGS  -nokeyf -t 1
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        key_microtone.abc
+  NAME          abc2abc_key_microtone_transposed
+  ABC2ABC_ARGS  -t 2
+)
+
 # Regression test for GitHub issue #54: the clef line specifiers middle=,
 # m= and stafflines= in K: do not change the key signature, and abc2abc
 # keeps them in the K: fields of a transposed tune (see
