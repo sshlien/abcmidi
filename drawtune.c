@@ -1949,7 +1949,7 @@ static void drawgracehead(struct note* n, double x, struct feature* ft,
     if (n->mult == 1) {
       fprintf(f, " %.1f %.1f gsh0", x-ACC_OFFSET, y);
     } else {
-      fprintf(f, " %.1f %.1f gds0h", x-ACC_OFFSET, y);
+      fprintf(f, " %.1f %.1f gds0", x-ACC_OFFSET, y); /* [RK] 2026-12-10 */
     };
     break;
   case '_':

@@ -16796,3 +16796,6 @@ a sharp or a flat with the microtone written above it for the others.
 The microtones of the key signature are still drawn as sharps and flats
 (issue #104).  Fixes issue #55, with the changes to abc2abc above.  New
 golden test yaps_microtone_notes.
+
+yaps: a grace note with a double sharp, as {^^c}d, made the PostScript
+file invalid: drawgracehead() (drawtune.c) wrote gds0h instead of gds0.
