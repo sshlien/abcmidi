@@ -16774,3 +16774,7 @@ New golden tests abc2midi_microtone_notes, abc2abc_microtone_notes,
 abc2abc_microtone_notes_transposed, abc2abc_microtone_notes_nokeys and
 abc2abc_microtone_notes_nokeyf_transposed (samples/microtone_notes.abc),
 and abc2abc_key_microtone_transposed (samples/key_microtone.abc).
+
+abc2abc -nokeys and -nokeyf wrote a double sharp or flat as four
+semitones instead of two: ^^F became A, and is now G.  The golden tests
+of samples/microtone_notes.abc have a grace note ^^c.

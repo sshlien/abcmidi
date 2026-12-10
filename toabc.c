@@ -2583,8 +2583,8 @@ void event_note2(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, in
  for (t=0; t<DECSIZE; t++) 
     if (decorators[t]) emit_char(decorations[t]);
 
-  acc = accidental_to_code(xaccidental);
-  if (acc == -1 || acc == 1) acc = xmult*acc;
+  acc = accidental_to_code(xaccidental); /* pitchof() applies xmult
+                                            [RK] 2026-12-10 */
   val = (int) (strchr(anoctave, xnote) - anoctave);
 
   /* if no accidental precedes, then get accidental from key signature */
