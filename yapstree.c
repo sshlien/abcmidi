@@ -22,7 +22,7 @@
 /* yapstree.c - back-end for abc parser. */
 /* generates a data structure suitable for typeset music */
 
-#define VERSION "2.03 November 20 2026 yaps"
+#define VERSION "2.04 December 5 2026 yaps"
 #include <stdio.h>
 #ifdef USE_INDEX
 #define strchr index
@@ -2616,8 +2616,10 @@ static void brokenadjust()
 static void marknotestart(struct feature* place)
 /* voice data structure keeps a record of last few notes encountered */
 /* in order to process broken rhythm. This is called at the start of */
-/* a note or chord */
+/* a note or chord.  Grace notes take no part in a broken rhythm, so that */
+/* c{g}>d dots c. */
 {
+  if (cv->ingrace) return; /* [RK] 2026-12-05 */
   cv->laststart = cv->thisstart;
   cv->lastend = cv->thisend;
   cv->thisstart = place;
@@ -2626,8 +2628,9 @@ static void marknotestart(struct feature* place)
 static void marknoteend(struct feature* place)
 /* voice data structure keeps a record of last few notes encountered */
 /* in order to process broken rhythm. This is called at the end of */
-/* a note or chord */
+/* a note or chord, but grace notes */
 {
+  if (cv->ingrace) return; /* [RK] 2026-12-05 */
   cv->thisend = place;
   if (cv->brokenpending != -1) {
     cv->brokenpending = cv->brokenpending + 1;
@@ -2742,9 +2745,6 @@ void event_chordoff(int chord_n, int chord_m)
     firstnote = ft->next->item.voidptr;
     /* beaming for 1st note in chord */
     beamitem(NOTE, firstnote, ft->next);
-    markchord(ft);
-    thechord->base = firstnote->base;
-    thechord->base_exp = firstnote->base_exp;
   } else {
     thechord = NULL; /* [SDG] 2020-06-04 */
     event_error("mis-formed chord");
@@ -2753,10 +2753,11 @@ void event_chordoff(int chord_n, int chord_m)
   /* a mis-formed chord, such as "[]", has no note to fix */
   if (thechord != NULL) { /* [RK] 2026-11-20 */
       fix_enclosed_note_lengths(cv->chordplace,chord_n,chord_m,&base,&base_exp);
-      if (chord_n != 1 || chord_m != 1) {
-         thechord->base = base;
-         thechord->base_exp = base_exp;
-         }
+      /* a broken rhythm applies to the length written after the ], as in
+         d2>[ce]2 [RK] 2026-12-05 */
+      markchord(ft);
+      thechord->base = firstnote->base;
+      thechord->base_exp = firstnote->base_exp;
       }
   cv->inchord = 0;
   cv->thischord = NULL;
