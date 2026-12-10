@@ -16784,3 +16784,8 @@ uninitialised memory, and some chord symbols of 48 characters or more
 overflowed newchord[] in event_handle_gchord() (toabc.c).  New golden
 tests abc2abc_transpose_chords_up and abc2abc_transpose_chords_down
 (samples/transpose_chords.abc).
+
+abc2abc -t: a double sharp or flat that becomes a triple one was written
+as a single one: ^^B became ^c with -t 2, as c is sharp in D major.  It
+is now ^3c, three semitones above C, as abc has no triple accidental.
+samples/transpose_chords.abc has such notes.

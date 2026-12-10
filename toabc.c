@@ -2354,7 +2354,8 @@ void event_lineend(char ch, int n)
 /* [SS] 2016-05-05 */
 /* This function is used to transpose the notes and the key signature */
 /* modifiers.  tone is the microtone, transposed in place: a note that */
-/* has one has no other accidental. [RK] 2026-12-10                    */
+/* has one has no other accidental, and a triple sharp or flat becomes */
+/* one. [RK] 2026-12-10                                                */
 void transpose_note(char xaccidental, int xmult, char xnote, int xoctave, int transpose,
     char *accidental, int *mult, char *note, int *octave, struct fract *tone)
 {
@@ -2411,6 +2412,16 @@ void transpose_note(char xaccidental, int xmult, char xnote, int xoctave, int tr
       if (acc < 0) {
         *accidental = '_';
         *mult = -acc;
+      };
+      /* [RK] 2026-12-10 abc has no triple sharp or flat: as an integer
+         microtone, ^3c is C raised by three sharps */
+      if (*mult > 2) {
+        tone->denom = 0;
+        shift_microtone(tone, acc);
+        if (tone->num == 0) {
+          *accidental = '=';
+          *mult = 1;
+        };
       };
     };
   }
