@@ -1,10 +1,16 @@
 % Regression guard for abc2abc -t.  An empty chord symbol, as "", was
 % written with bytes of uninitialised memory, and a chord symbol of 48
-% characters overflowed newchord[] (toabc.c).
+% characters overflowed newchord[] (toabc.c).  A triple sharp or flat,
+% as ^^B up a tone in D major, where c is sharp, was written as a single
+% one.  abc has no triple accidental, so that it is now ^3c, three
+% semitones above C.  Like an accidental, it applies to the next c.
 X:1
-T:Chord symbols transposed
+T:Chord symbols and triple sharps transposed
 C:abc2midi test
 M:4/4
 L:1/4
 K:C
 ""C "G"D "C;;G/B"E "E (I wish you luck in this very long symbol)../E"F|
+^^B B =B ^^E|__c __F ^B z|
+K:F ^^e
+e ^^B B =e|__f ^B z2|

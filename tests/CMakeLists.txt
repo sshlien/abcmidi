@@ -322,8 +322,8 @@ add_golden_test(
   ABC2ABC_ARGS  -t 2
 )
 
-# abc2abc -t on an empty or a long chord symbol (see
-# samples/transpose_chords.abc).
+# abc2abc -t on an empty or a long chord symbol, and on a double sharp or
+# flat that becomes a triple one (see samples/transpose_chords.abc).
 add_golden_test(
   TYPE          abc2abc
   SAMPLE        transpose_chords.abc
