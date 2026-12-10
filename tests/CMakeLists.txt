@@ -292,6 +292,53 @@ add_golden_test(TYPE abc2midi SAMPLE microtone_wide.abc)
 # the notes (see samples/key_microtone.abc).
 add_golden_test(TYPE abc2midi SAMPLE key_microtone.abc)
 
+# Regression test for GitHub issue #55: abc2abc keeps the microtones of the
+# notes, also with -t, -nokeys and -nokeyf, and transposes those of the key
+# signature, and yaps draws those of the notes (see
+# samples/microtone_notes.abc and samples/key_microtone.abc).
+add_golden_test(TYPE abc2midi SAMPLE microtone_notes.abc)
+add_golden_test(TYPE abc2abc  SAMPLE microtone_notes.abc)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_transposed
+  ABC2ABC_ARGS  -t 2
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_nokeys
+  ABC2ABC_ARGS  -nokeys
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        microtone_notes.abc
+  NAME          abc2abc_microtone_notes_nokeyf_transposed
+  ABC2ABC_ARGS  -nokeyf -t 1
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        key_microtone.abc
+  NAME          abc2abc_key_microtone_transposed
+  ABC2ABC_ARGS  -t 2
+)
+add_golden_test(TYPE yaps SAMPLE microtone_notes.abc)
+
+# abc2abc -t on an empty or a long chord symbol, and on a double sharp or
+# flat that becomes a triple one (see samples/transpose_chords.abc).
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        transpose_chords.abc
+  NAME          abc2abc_transpose_chords_up
+  ABC2ABC_ARGS  -t 2
+)
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        transpose_chords.abc
+  NAME          abc2abc_transpose_chords_down
+  ABC2ABC_ARGS  -t -1
+)
+
 # Regression test for GitHub issue #54: the clef line specifiers middle=,
 # m= and stafflines= in K: do not change the key signature, and abc2abc
 # keeps them in the K: fields of a transposed tune (see

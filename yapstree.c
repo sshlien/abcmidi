@@ -22,7 +22,7 @@
 /* yapstree.c - back-end for abc parser. */
 /* generates a data structure suitable for typeset music */
 
-#define VERSION "2.05 December 5 2026 yaps"
+#define VERSION "2.06 December 10 2026 yaps"
 #include <stdio.h>
 #ifdef USE_INDEX
 #define strchr index
@@ -77,6 +77,10 @@ int print_xref;
 int landscape;
 int barnums,nnbars;
 extern int gchords_above;
+extern int microtone; /* from parseabc.c, does the note have a microtone ?
+                         [RK] 2026-12-10 */
+static int tonedir; /* 1 for a sharp microtone, -1 for a flat one */
+static struct fract notetone; /* its size, set by event_microtone() */
 extern int decorators_passback[DECSIZE]; /* a kludge for passing
 information from the event_handle_instruction to parsenote
 in parseabc.c */
@@ -733,6 +737,7 @@ static struct note* newnote(int decorators[DECSIZE], cleftype_t *clef, char xacc
 */
   n->accents = decstring(decorators);
   n->accidental = xaccidental;
+  setfract(&n->microtone, 0, 1); /* [RK] 2026-12-10 */
   n->acc_offset = 0;
   n->fliphead = 0;
   n->mult = xmult; 
@@ -2841,6 +2846,14 @@ void event_note(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, int
 
   nt = newnote(decorators, clef, xaccidental, xmult, xnote, xoctave, 
                n * cv->unitlen.num, m * cv->unitlen.denom);
+  if (microtone) { /* [RK] 2026-12-10 ^2/2 is a sharp and ^4/2 a double one */
+    nt->accidental = tonedir < 0 ? '_' : '^';
+    if ((notetone.denom != 0) && (notetone.num == 2*notetone.denom)) {
+      nt->mult = 2;
+    } else if (notetone.num != notetone.denom) {
+      nt->microtone = notetone;
+    };
+  };
   nt->tuplenotes = cv->tuplenotes;
   noteplace = addfeature(NOTE, nt);
   cv->lastnote = noteplace;
@@ -2887,11 +2900,15 @@ void event_note(int decorators[DECSIZE], cleftype_t *clef, char xaccidental, int
   };
 }
 
-/* these functions are here to satisfy the linker */
+/* [RK] 2026-12-10 the note being parsed has the microtone a/b, or a when b
+   is 0, above (dir = 1) or below (dir = -1) its natural pitch */
 void event_microtone(int dir, int a, int b)
 {
+  tonedir = dir;
+  setfract(&notetone, a, b == 1 ? 0 : b);
 }
 
+/* these functions are here to satisfy the linker */
 void event_temperament(char *line) {
 }
 

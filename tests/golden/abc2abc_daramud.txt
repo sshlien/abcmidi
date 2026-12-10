@@ -7,7 +7,7 @@ Q:1/4=135
 M:none
 K:C
 %%MIDI program 111
-d e g f e d c _B A G A d2 {c}_B2 {A}G2 |
-G A c _B A G F E D E F G A c {_B} A2 {G} F4 |
-FFF A2 G2 {F} EEE G2 F2 {E} DDDF2 E2| 
+d _1/2e g f _1/2e d c _B A G A d2 {c}_B2 {A}G2 |
+G A c _B A G F _1/2E D _1/2E F G A c {_B} A2 {G} F4 |
+FFF A2 G2 {F} _1/2E_1/2E_1/2E G2 F2 {_1/2E} DDDF2 _1/2E2| 
 
