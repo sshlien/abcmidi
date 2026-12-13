@@ -2894,6 +2894,12 @@ long writetrack(int xtrack)
   maxpass = 2;
   notedelay = staticnotedelay;
   chordattack = staticchordattack;
+  /* a chord left open at the end of the previous track or tune does not
+     go on in this one [RK] 2026-12-13 */
+  notecount = 0;
+  totalnotedelay = 0;
+  note_num = 0;
+  note_denom = 1;
   trim_num = 0;
   trim_denom = 1;
   graceflag = 0;

@@ -1,0 +1,30 @@
+% Tunes 1 and 2 end inside a chord, which is an error ("Sustained notes
+% beyond end of track"), as when abcm2ps's ["last time" ending is read as a
+% chord.  The chord state of writetrack() (genmidi.c), in global variables,
+% went on in the next track and in the next tune (GitHub issue #64): the
+% guitar chords of tune 1, in the track after its notes, came 30 ticks
+% early, and so did the notes of tune 3, which an optimized build stopped
+% with "note length denominator is zero or less".
+X:1
+T:A chord that is not closed, with guitar chords
+C:abc2midi test
+M:4/4
+L:1/4
+K:C
+"C"C D E F|"G"[G B d g|
+
+X:2
+T:A chord that is not closed
+C:abc2midi test
+M:4/4
+L:1/4
+K:C
+C D E F|[C E G c|
+
+X:3
+T:The next tune
+C:abc2midi test
+M:4/4
+L:1/4
+K:C
+[CEG]2 G2|c4|]

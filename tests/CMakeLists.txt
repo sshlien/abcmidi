@@ -158,9 +158,12 @@ endforeach()
 #   lyrics_missing.abc - a line of notes without lyrics, on purpose
 #                   (regression guard): its warning is an error with
 #                   -Werror
+#   chord_unclosed.abc - tunes that end inside a chord, on purpose
+#                   (regression guard)
 set(ABC2MIDI_ERROR_SAMPLES microtone.abc barcheck_long_warning.abc
   barfly_barcheck.abc key_unknown_word.abc microtone_accidentals.abc
-  chordname_too_long.abc decoration_line_end.abc lyrics_missing.abc)
+  chordname_too_long.abc decoration_line_end.abc lyrics_missing.abc
+  chord_unclosed.abc)
 
 # Broad coverage: an abc2midi (ABC->MIDI) and an abc2abc (ABC reformat) golden
 # for every other sample, so each sample file has at least its MIDI rendering
@@ -669,6 +672,12 @@ add_golden_test(
   TUNE          2
 )
 
+# Regression test for GitHub issue #64: a chord left open at the end of a
+# track does not go on in the next track (see samples/chord_unclosed.abc).
+# The guitar chords of tune 1, in the track after its notes, came 30 ticks
+# early.  abc2midi_chord_unclosed_next_tune below checks the next tune.
+add_golden_test(TYPE abc2midi SAMPLE chord_unclosed.abc EXPECT_ERRORS)
+
 # --- Exit-status tests ---
 #
 # These pin abc2midi's exit status, and optionally its messages, for given
@@ -818,6 +827,20 @@ add_exit_status_test(
   SAMPLE        lyrics_missing.abc
   RC            0
   REGEX         "Warning in line-char 14-0 : Line of music without lyrics[^A-Za-z]*$"
+)
+
+# A tune that ends inside a chord leaves no chord state to the next tune,
+# which gets no message (see samples/chord_unclosed.abc, GitHub issue #64).
+# Tune 3 started as a later note of the chord of tune 2, and compared its
+# length with uninitialised variables: an optimized build stopped with "note
+# length denominator is zero or less", and the valgrind build reports the
+# uninitialised values.
+add_exit_status_test(
+  NAME          abc2midi_chord_unclosed_next_tune
+  SAMPLE        chord_unclosed.abc
+  RC            1
+  REGEX         "writing MIDI file chord_unclosed3\\.mid[^A-Za-z]*$"
+  ALL_TUNES
 )
 
 # -Werror alone must not fail a tune that raises no warning.

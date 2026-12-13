@@ -16799,3 +16799,21 @@ golden test yaps_microtone_notes.
 
 yaps: a grace note with a double sharp, as {^^c}d, made the PostScript
 file invalid: drawgracehead() (drawtune.c) wrote gds0h instead of gds0.
+
+December 13 2026 [RK]
+
+abc2midi: a tune that ends inside a chord, which is an error ("Sustained
+notes beyond end of track"), passed its chord to the next track and to
+the next tune.  writetrack() (genmidi.c) keeps in global variables the
+number of notes played so far in the chord and the total delay of their
+starts (%%MIDI chordattack, 10 ticks by default), and reset them only at
+the end of a chord.  The guitar chord track of such a tune started this
+delay early, and so did the next tune when the chord was in the last
+track of the tune.  The first note of the next tune was also taken as a
+later note of the chord: its length was compared with variables not yet
+set, and optimized builds stopped with "note length denominator is zero
+or less".  abc2midi reads the ["last time" ending of abcm2ps as a chord,
+so that tune 2 of abcm2ps's sample3.abc got this error and tunes 3 to 7
+got no MIDI file.  Fixes issue #64.  New golden test
+abc2midi_chord_unclosed and exit-status test
+abc2midi_chord_unclosed_next_tune (samples/chord_unclosed.abc).
