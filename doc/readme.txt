@@ -1,7 +1,7 @@
 abcMIDI :   abc <-> MIDI conversion utilities
 
 midi2abc version 3.64 June 14 2025
-abc2midi version 5.25 December 5 2026
+abc2midi version 5.26 December 13 2026
 abc2abc  version 2.31 December 10 2026
 yaps     version 2.06 December 10 2026
 abcmatch version 1.93 December 10 2026
