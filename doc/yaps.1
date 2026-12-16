@@ -1,11 +1,11 @@
-.TH YAPS 1 "13 August 2005"
+.TH YAPS 1 abcMIDI "13 August 2005"
 .SH NAME
 .B
 YAPS
 \- converts an abc file to a PostScript file
 .SH SYNOPSIS
-yaps \fiabc\ file\fP [\-d] [\-e\ <list>] [\-E] [\-l] [\-M \fiXXXxYYY\fP] \
-[\-N] [\-k nn] [\-o \fifile\ name\fP] [\-P \-\fiss\fP] [\-s \fiXX\fP] [\-V]\
+yaps \fIabc\ file\fP [\-d] [\-e\ <list>] [\-E] [\-l] [\-M \fIXXXxYYY\fP] \
+[\-N] [\-k nn] [\-o \fIfile\ name\fP] [\-P \-\fIss\fP] [\-s \fIXX\fP] [\-V]\
 [\-ver] [\-x] [\-OCC]
 
 
@@ -15,7 +15,7 @@ yaps \fiabc\ file\fP [\-d] [\-e\ <list>] [\-E] [\-l] [\-M \fiXXXxYYY\fP] \
 .B -d
 For debugging only. Displays the internal data structures used in the program.
 .TP
-.B -e \fi<list>\fP
+.B -e \fI<list>\fP
 Draws tunes with reference numbers in a comma separated list. Spaces are
 not allowed but a range of reference numbers can be specified. For example,
 1,3,7-10.
@@ -23,7 +23,7 @@ not allowed but a range of reference numbers can be specified. For example,
 .B -E
 Generates Encapsulated Postscript output.
 .TP
-.B -M \fiXXXxYYY\fb
+.B -M \fIXXXxYYY\fP
 Set margin sizes in points where 28.3 points = 1cm and 72 points = 1 inch.
 .TP
 .B -N
@@ -33,15 +33,15 @@ Adds page numbering.
 Adds bar numbering. If number nn is included, then every nn'th bar
 is numbered. Otherwise all bars are numbered.
 .TP
-.B -o \fifilename\fP 
+.B -o \fIfilename\fP 
 Specifies the output postscript file name.
 .TP
-.B -P \fiss\fP
+.B -P \fIss\fP
 Specifies the paper size where 0 is A4 and 1 is US Letter
 or XXXxYYY sets the paper size in point units.
  units.
 .TP
-.B  -s \fiXX\fP
+.B  -s \fIXX\fP
 Specifies the scaling factor (default is 0.7)
 .TP
 .B -V
@@ -74,7 +74,7 @@ you should not be restricted by compiled-in limits.
 .PP
 * Supports special characters using ISO latin 1 font. Special
 characters are created with a TeX-like code e.g. \'E or a 3 digit octal
-code e.g. \315 .
+code e.g. \e315 .
 .PP
 * Supports the following clefs : baritone, tenor, alto, mezzo, soprano,
 treble, bass. Recommended use is
