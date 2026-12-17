@@ -49,7 +49,7 @@ Matching:
 
 
 
-#define VERSION "1.91 November 20 2026 abcmatch"
+#define VERSION "1.92 December 5 2026 abcmatch"
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>

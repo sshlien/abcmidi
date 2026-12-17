@@ -40,10 +40,13 @@ static const clef_item_t clef_conversion_table[] = {
   {"tenor", basic_clef_alto, 4, 0},
   {"baritone", basic_clef_bass, 0, 0},
   {"tab", tablature_not_implemented, 0, 0}, /* [SS] 2022.07.31 */
+  /* [RK] 2026-12-05 the drum clef, treated as treble clef: abc standard
+     2.1 allows it without clef=, as in K:perc stafflines=1 */
+  {"perc", basic_clef_treble, 2, 0},
 };
 #define NUM_CLEFS (sizeof(clef_conversion_table)/sizeof(clef_item_t))
 
-/* The following 3 are not really clefs, but abc standard
+/* The following 2 are not really clefs, but abc standard
  * 2.2 allows them. We treat them as treble clef and only
  * allow them after clef= . This ensures that K:none is not
  * interpreted as a clef instead of a key signature.
@@ -54,7 +57,6 @@ static const clef_item_t clef_conversion_table[] = {
  */
 static const clef_item_t odd_clef_conversion_table[] = {
   {"auto", basic_clef_treble, 2, 0},
-  {"perc", basic_clef_treble, 2, 0},
   {"none", basic_clef_treble, 2, 0}
 };
 #define NUM_ODD_CLEFS (sizeof(odd_clef_conversion_table)/sizeof(clef_item_t))
@@ -269,7 +271,7 @@ int get_standard_clef (char *name, cleftype_t * new_clef)
 }
 
 /* look for a clef using C, F or G and a number 1 - 5  or
- * one of the specials (none, perc, auto)
+ * one of the specials (none, auto)
  */
 //int get_extended_clef_details (char *name, basic_cleftype_t * basic_clef,
 //                      int *staveline, int *octave_offset)

@@ -3,6 +3,10 @@
 % only for the last word: here "xyz" is followed by a clef and was dropped
 % without a warning.  It is now reported:
 % Ignoring string 'xyz' in K: field
+% An unknown name followed by = is a specifier name=value, which abc2midi
+% ignores as a whole (GitHub issue #54): in tune 2, the =c of xyz=c was a
+% modifier, so that C played natural.  It is now reported:
+% Ignoring string 'xyz=c' in K: field
 X:1
 T:Unknown word in K:
 C:abc2midi test
@@ -10,3 +14,11 @@ M:4/4
 L:1/4
 K:G xyz clef=treble
 G A B c|
+
+X:2
+T:Unknown specifier in K:
+C:abc2midi test
+M:4/4
+L:1/4
+K:D xyz=c
+c d e f|

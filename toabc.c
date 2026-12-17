@@ -21,7 +21,7 @@
 
 /* back-end for outputting (possibly modified) abc */
 
-#define VERSION "2.29 November 20 2026 abc2abc"
+#define VERSION "2.30 December 5 2026 abc2abc"
 
 /* for Microsoft Visual C++ 6.0 or higher */
 #ifdef _MSC_VER
@@ -1567,18 +1567,19 @@ return 0;
 
 void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7], struct fraction modmicrotone[7],
           int gotkey, int gotclef, char *clefname, cleftype_t *new_clef,
-          int octave, int xtranspose, int gotoctave, int gottranspose, int explict)
+          int octave, int xtranspose, int gotoctave, int gottranspose, int explict,
+          char *modifiers, char *specifiers) /* [RK] 2026-12-05 */
 {
   static char* keys[12] = {"Db", "Ab", "Eb", "Bb", "F", "C", 
                            "G", "D", "A", "E", "B", "F#"};
   char signature[10];
 
   /* [SS] 2016-05-05 */
-  int i,k,slength; 
   int xmult,xoctave;
   int mult;
   char accidental,note,xnote;
-  char  trans_string[32];
+  struct vstring trans_string; /* [RK] 2026-12-05 */
+  char *p;
 
 
   if (!xinbody && passthru) {print_inputline_nolinefeed(); /* [SS] 2011-06-10 */
@@ -1589,6 +1590,7 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
                             inmusic = 0;
                             return;
                             }
+  initvstring(&trans_string); /* [RK] 2026-12-05 */
   if (gotkey) {
     setmap(sharps, basemap); /* required by copymap and pitchof */
     setmap(sharps, oldtable);
@@ -1610,40 +1612,41 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
     new_key_number = (int) keys[newkey+5][0] - (int) 'A';
 
     /* [SS] 2016-05-05  begin */
-    trans_string[0] = 0;
     if  (modmap_not_empty (modmap)) {
-        k=0;
-        trans_string[k++] = ' ';
-        xmult = 1;
-        xoctave = 1;
-        slength = strlen(s);
-        /*printf("length of s = %d\n",slength);*/
-        for (i = 0; i<slength;i++) {
-           switch (*(s+i)) {
-               case '^':
-               case '_':
-               case '=':
-                  /*printf("%c%c\n",*(s+i),*(s+i+1)); */
-                  xnote = *(s+i+1);
-                  if (xnote >= 'A' && xnote <= 'G') {
-                     xnote = xnote + 'a' - 'A';
-                     xoctave = 0;
-                     }
-                  if (xnote < 'a' || xnote > 'g') {
-                      event_error ("expecting A-G or a-g after accidental in key modifier");
-                      break;
-                      }
-                  transpose_note(*(s+i),xmult, xnote, xoctave, transpose,
-                    &accidental, &mult, &note, &octave);
-                  /*printf("%c%c\n",accidental,note); */
-                  trans_string[k++] = accidental;
-                  if (mult == 2)
-                     trans_string[k++] = accidental;
-                  trans_string[k++] = note;
-                  break;
-               }
-        }      
-        trans_string[k] =0;
+        /* [RK] 2026-12-05 each word of modifiers is a modifier as written:
+           an accidental, doubled for a double sharp or flat, and a note,
+           such as ^f, __B or =c.  Each transposed modifier is written
+           after a space, as parsekey() reads ^a^b as a single word */
+        p = modifiers;
+        while (*p != '\0') {
+          if (*p == ' ') {
+            p++;
+            continue;
+          }
+          xmult = 1;
+          if ((p[1] == p[0]) && (p[0] != '='))
+            xmult = 2;
+          xnote = p[xmult];
+          xoctave = 1;
+          if (xnote >= 'A' && xnote <= 'G') {
+            xnote = xnote + 'a' - 'A';
+            xoctave = 0;
+          }
+          if (xnote < 'a' || xnote > 'g' ||
+              (p[xmult + 1] != ' ' && p[xmult + 1] != '\0')) {
+            event_error ("expecting A-G or a-g after accidental in key modifier");
+          } else {
+            transpose_note(p[0], xmult, xnote, xoctave, transpose,
+              &accidental, &mult, &note, &octave);
+            addch(' ', &trans_string);
+            addch(accidental, &trans_string);
+            if (mult == 2)
+              addch(accidental, &trans_string);
+            addch(note, &trans_string);
+          }
+          while (*p != ' ' && *p != '\0')
+            p++;
+        }
       }
       /* [SS] 2016-05-05 end */
     
@@ -1658,7 +1661,7 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
         compute_keysignature(newkey,modeindex,signature); /* [SS] 2006-07-30*/
         emit_string(signature); /* [SS] 2006-07-30 */
         if (explict) emit_string(" exp"); /* 2011-02-21*/
-        emit_string(trans_string); /* [SS] 2011-02-20 */
+        emit_string(trans_string.st); /* [SS] 2011-02-20 [RK] 2026-12-05 */
         }
 
       else if (usekey == 0) emit_string("none"); 
@@ -1679,7 +1682,12 @@ void event_key(int sharps, char *s, int modeindex, char modmap[7], int modmul[7]
     if (gottranspose) {
       emit_int_sprintf(" transpose=%d", xtranspose);
     };
+    if (*specifiers != '\0') { /* [RK] 2026-12-05 */
+      emit_string(" ");
+      emit_string(specifiers);
+    };
   };
+  freevstring(&trans_string); /* [RK] 2026-12-05 */
   if ((xinhead) && (!xinbody)) {
     xinbody = 1;
     start_tune();

@@ -1,0 +1,20 @@
+% t= is short for transpose= in the K: and V: fields (abc standard 2.1,
+% section 4.6).  parsetranspose() (parseabc.c) knew only transpose=, so
+% that t=-2 got a warning in K: and was ignored in V:.  The four voices
+% must play the same pitches, two semitones lower than written.
+X:1
+T:t= for transpose=
+C:abc2midi test
+M:4/4
+L:1/4
+K:C
+V:1
+K:C t=-2
+c d e f|
+V:2
+K:C transpose=-2
+c d e f|
+V:3 t=-2
+c d e f|
+V:4 transpose=-2
+c d e f|

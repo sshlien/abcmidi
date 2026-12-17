@@ -1,0 +1,17 @@
+% Key signature modifiers transposed by abc2abc -t.  event_key() (toabc.c)
+% read a double sharp or flat such as ^^f as two modifiers, the first an
+% error, and wrote the transposed modifiers in a buffer of 32 characters,
+% which 16 modifiers overflowed.  Each bar played with the key signature
+% is followed by the same bar with the accidentals written on the notes,
+% which must play the same pitches, before and after abc2abc -t 2.
+X:1
+T:Key signature modifiers transposed
+C:abc2midi test
+M:4/4
+L:1/4
+K:Emaj ^^g _c
+G c d e|^^G _c ^d e|
+K:Amaj =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f =f
+G F c f|^G =F c =f|
+K:Gmaj ^^d _f ^c
+d f c g|^^d _f ^c g|

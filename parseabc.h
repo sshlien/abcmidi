@@ -140,7 +140,7 @@ extern void event_key(int sharps, char *s, int modeindex,
                char modmap[7], int modmul[7], struct fraction modmicro[7],
                int gotkey, int gotclef, char *clefname, cleftype_t *new_clef,
                int octave, int transpose, int gotoctave, int gottranspose,
-               int explict);
+               int explict, char *modifiers, char *specifiers);
 extern void event_microtone(int dir, int a, int b);
 extern void event_graceon(void);
 extern void event_graceoff(void);
