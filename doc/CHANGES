@@ -16824,3 +16824,6 @@ Man pages: the date and the project name of the .TH line were swapped, so
 that the footer of each page had abcMIDI in the place of the date and the
 date in the place of the project.  The dates are now written as
 YYYY-MM-DD and are those of the last change of the content of each page.
+
+yaps.1 shows the TeX-like code \'E of an accented letter again: groff
+replaced \' by an acute accent.
