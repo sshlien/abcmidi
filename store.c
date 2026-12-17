@@ -186,7 +186,7 @@ int main()
 
 */
 
-#define VERSION "5.25 December 5 2026 abc2midi"
+#define VERSION "5.26 December 13 2026 abc2midi"
 
 /* enables reading V: indication in header */
 #define XTEN1 1
