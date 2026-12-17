@@ -16817,3 +16817,10 @@ so that tune 2 of abcm2ps's sample3.abc got this error and tunes 3 to 7
 got no MIDI file.  Fixes issue #64.  New golden test
 abc2midi_chord_unclosed and exit-status test
 abc2midi_chord_unclosed_next_tune (samples/chord_unclosed.abc).
+
+December 17 2026 [RK]
+
+Man pages: the date and the project name of the .TH line were swapped, so
+that the footer of each page had abcMIDI in the place of the date and the
+date in the place of the project.  The dates are now written as
+YYYY-MM-DD and are those of the last change of the content of each page.
