@@ -1,0 +1,31 @@
+% Regression guard for GitHub issue #55.  abc2abc used to drop the
+% microtones of the notes: ^/C became C, with or without -t, -nokeys or
+% -nokeyf.  It now writes them as fractions, ^1/2C, and the transposed
+% notes play the same microtones: in D major, ^/B up a tone is ^3/2c in
+% E major, where c is sharp.
+X:1
+T:Microtones of the notes
+C:abc2midi test
+M:4/4
+L:1/4
+K:none
+_1/2D _7/4E ^1/4G _12/53c|[_3/2DF_3/2A] _1/2B _3/4d _5/4e|^1/2g _3/2f d _d|
+^1/2c c =c _1/2G|G _G G =G|{_1/2d}_e {_3/4c}_B _1/2G {e}=G|_1/2d/2_3/2e/2_3/4f/2^1/4g/2 [_1/4d^3/4f]2|
+
+X:2
+T:Microtones in the key signature
+C:abc2midi test
+M:4/4
+L:1/4
+K:none octave=-1
+_1/2c _3/4f _3/4g d|c f g _d|
+
+X:3
+T:Steps of an equal temperament
+C:abc2midi test
+% A sharp is 5 steps of 53, so that _4B up a tone is ^1c in D major.
+%%MIDI temperamentequal 53
+M:4/4
+L:1/4
+K:none
+_4c _1G ^4c _5c|c _9f _g _4A|

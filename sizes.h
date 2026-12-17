@@ -35,6 +35,10 @@
 #define FLT_DOWN 4
 #define SH_UP 8
 #define SH_DOWN 9
+/* microtone written above an accidental: font size and height including
+   the space below it, [RK] 2026-12-10 */
+#define MICROTONE_PTS 6.0
+#define MICROTONE_HT 7
 /* X offset of note stem relative to centre of dot head */
 #define HALF_HEAD 3.5
 #define GRACE_HALF_HEAD 2.45
