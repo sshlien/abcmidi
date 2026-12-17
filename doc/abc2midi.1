@@ -1,8 +1,8 @@
-.TH ABC2MIDI 1 2026-10-04 abcMIDI
+.TH ABC2MIDI 1 2026-12-17 abcMIDI
 .SH NAME
 \fBabc2midi\fP \- converts abc file to MIDI file(s)
 .SH SYNOPSIS
-abc2midi \fIinfile\fP [\fIrefnum\fP] [\-c] [\-v] [\-ver] [\-t] [\-n limit] [\-CS] [\-quiet] [\-silent] [\-Werror] [\-Q tempo] [\-NFNP] [\-NFER] [\-NGRA] [\-NGUI] [\-STFW] [\-lyrics] [\-OCC] [\-NCOM] [\-PMAR] [\-HARP] [\-BF] [\-TT] [\-o outfile] \-CSM [filename]
+abc2midi \fIinfile\fP [\fIrefnum\fP] [\-c] [\-v] [\-ver] [\-h] [\-t] [\-n limit] [\-CS] [\-quiet] [\-silent] [\-Werror] [\-Q tempo] [\-NFNP] [\-NFER] [\-NGRA] [\-NGUI] [\-STFW] [\-lyrics] [\-OCC] [\-NCOM] [\-PMAR] [\-HARP] [\-BF [n]] [\-TT frequency] [\-EA] [\-o outfile] [\-CSM filename]
 .SH DESCRIPTION
  The default action is to write a MIDI file for each abc tune
  with the filename <stem>N.mid, where <stem> is the filestem
@@ -23,6 +23,9 @@ selects verbose option where n is the level (optional)
 .TP
 .B -ver
 prints version number and exits
+.TP
+.B -h
+prints a summary of the options and exits
 .TP
 .B -t
 selects filenames derived from tune titles
@@ -84,16 +87,23 @@ emitted as simple section markers (e.g. "Part A", "Part B").
 .B -OCC
 Accept old chord convention (eg +D2G2+ instead of [DG]2).
 .TP
-.B -BF
-BarFly mode: invokes a stress model if possible. When no stress model
+.B -BF \fR[\fIn\fR]
+BarFly mode: invokes a stress model if possible. n is 1 or 2 (the
+default) and selects the implementation of the stress model. When no stress model
 matches the R: field and the meter of a tune, or the tune has no R:
 field, a warning is issued and the tune is rendered without stress.
 .TP
 .B -HARP
 Roll ornaments=roll are generated for the harpist (same pitch)
 .TP
-.B -TT
-Changes the tuning from A = 440 Hz.
+.B -TT \fIfrequency\fP
+Changes the tuning from A = 440 Hz to the given frequency, between
+415.30 and 466.16 Hz.
+.TP
+.B -EA
+Puts the control changes 110 to 114 before each note, with its line and
+its character position in the abc file, for programs that follow the
+score while the MIDI file is playing, such as EasyABC.
 .TP
 .B -o \fIoutfile\fP
 write output to \fIoutfile\fP
@@ -577,7 +587,7 @@ James Allwright <J.R.Allwright@westminster.ac.uk>
 .SH SUPPORTED
  by Seymour Shlien <fy733@ncf.ca>
 .SH VERSION
-This man page describes abc2midi version 5.03 April 2026.
+This man page describes abc2midi version 5.26 from December 13 2026.
 .SH COPYRIGHT
 Copyright 1999 James Allwright
 .PP

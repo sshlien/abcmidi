@@ -1,15 +1,15 @@
-.TH MIDI2ABC 1 2025-02-07 abcMIDI
+.TH MIDI2ABC 1 2026-12-17 abcMIDI
 .SH NAME
 \fBmidi2abc\fP \- program to convert MIDI format files to abc notation
 .SH SYNOPSIS
 midi2abc \-f \fIinfile\fP [\-xa] [\-ga]
 [\-a \fIacbeats\fP] [\-m \fItime signature\fP]
 [\-ppu \fIparts per unit\fP] [\-aul \fIdenominator of unit length\fP]
-[\-gu] [\-b \fIbars\fP] [\-Q \fItempo\fP] [\-u \fIpulses\fP]
+[\-gu] [\-gk] [\-b \fIbars\fP] [\-Q \fItempo\fP] [\-u \fIpulses\fP]
 [\-k \fIkey\fP] [\-c \fIchannel\fP] [\-obpl] [\-bpl \fIbars\fP] [\-bps \fIbars\fP]
 [\-o \fIfilename\fP] [\-s] [\-sr \fIunits\fP] [\-sum] [\-nb] [\-nt]
 [\-splitvoices] [\-midigram] [\-mftext] [-mftextpulses] [\-nogr] [\-title \fIstring\fP]
-[\-origin \fIstring\fP][\-midinotes]
+[\-origin \fIstring\fP] [\-midinotes] [\-noly] [\-ver] [\-d \fIn\fP]
 
 
 
@@ -190,6 +190,16 @@ However, for some midi players the pitch can also be altered
 using sysex (System Exclusive) messages. In particular, Jef
 Moine's abc2svg uses the latter rather than pitchbends which act
 on all the notes in a channel.
+.TP
+.B -noly
+Ignores the lyrics of the MIDI file (Lyric meta-events).
+.TP
+.B -ver
+prints version number and then exits
+.TP
+.B -d \fIn\fP
+For debugging only. Prints internal information, with more details for
+larger values of n.
 
 
 
@@ -253,7 +263,7 @@ James Allwright <J.R.Allwright@westminster.ac.uk>
 .SH SUPPORTED
 Seymour Shlien <fy733@ncf.ca>
 .SH VERSION
-This man page describes midi2abc version 2.91 from March 09 2008.
+This man page describes midi2abc version 3.64 from June 14 2025.
 .SH COPYRIGHT
 Copyright 1999 James Allwright
 .PP

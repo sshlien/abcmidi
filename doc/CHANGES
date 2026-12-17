@@ -16827,3 +16827,12 @@ YYYY-MM-DD and are those of the last change of the content of each page.
 
 yaps.1 shows the TeX-like code \'E of an accented letter again: groff
 replaced \' by an acute accent.
+
+The man pages of abc2abc, abc2midi, abcmatch, midi2abc, midicopy and yaps
+describe the current versions of the programs, with the options that were
+missing: -c of abc2abc, -EA of abc2midi, -a, -ign, -lev, -wpitch_hist and
+-interval_hist of abcmatch, -noly, -d and -ver of midi2abc, -nopressure,
+-nocntrl and -zerochannels of midicopy, -l of yaps, and -h.  These names
+of options were wrong: --norhythm for -norhythm in abcmatch.1, -chans for
+-chns, -focusontrack for -focusontracks and -focusonchannel for
+-focusonchannels in midicopy.1.

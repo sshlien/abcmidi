@@ -1,21 +1,22 @@
-.TH MIDICOPY 1 2024-08-11 abcMIDI
+.TH MIDICOPY 1 2026-12-17 abcMIDI
 .SH NAME
 midicopy \- Copy selected track, channel, time interval of a MIDI file to another MIDI file
 .SH SYNOPSIS
-\fBmidicopy\fP [\fB-ver\fP] [\fB-trks\fP \fIn1,n2,..\fP]\
+\fBmidicopy\fP [\fB-ver\fP] [\fB-h\fP] [\fB-trks\fP \fIn1,n2,..\fP]\
     [\fB-xtrks\fP \fIn1,n2,..\fP]\
     [\fB-xchns\fP \fIn1,n2,..\fP]\
-    [\fB-chans\fP \fIn1,n2,...\fP]\
+    [\fB-chns\fP \fIn1,n2,...\fP]\
     [\fB-from\fP \fIn (in midi ticks)\fP] [\fB-to\fP \fIn (in midi ticks)\fP]\
     [\fB-fromsec %f\fP \fIn (in seconds)\fP] [\fB-tosec\fP \fIn (in seconds)\fP]\
     [\fB-frombeat %f\fP \fIn (in beats)\fP] [\fB-tobeat\fP \fIn (in beats)\fP]\
     [\fB-replace\fP \fItrk,loc,val\fP] [\fB-tempo %n\fP] [\fB-speed %f\fP]\
     [\fB-drumfocus\fP \fIn \fIm\fP] [\fB-mutenodrum [%d]\fP]\
     [\fB-setdrumloudness\fP \fIn \fIm\fP]\
-    [\fB-focusontrack\fP \fIn1,n2,... (from 1)\fP]\
-    [\fB-focusonchannel\fP \fIn1,n2,... (from 1)\fP]\
+    [\fB-focusontracks\fP \fIn1,n2,... (from 1)\fP]\
+    [\fB-focusonchannels\fP \fIn1,n2,... (from 1)\fP]\
     [\fB-attenuation\fP \fIn\fP]\
-    [\fB-nobends\fP]\
+    [\fB-nobends\fP] [\fB-nopressure\fP] [\fB-nocntrl\fP]\
+    [\fB-zerochannels\fP]\
     [\fB-indrums\fP \fIn1,n2,...\fP]\
     [\fB-xdrums\fP \fIn1,n2,...\fP]\
     [\fB-onlydrums\fP]\
@@ -36,6 +37,9 @@ midifilelib distribution available from
 .TP
 .B -ver
 prints version number and then exits
+.TP
+.B -h
+prints a summary of the options and then exits
 .TP
 .B -trks n1,n2, etc
 Selects the tracks to be copied where the track numbers start
@@ -119,10 +123,10 @@ where n is between 35 to 81 inclusive and m is the loudness between
 0 and 127. The loudness of all instances of drum n are changed
 to m.
 .TP
-.B -focusontrack n1,n2,...
+.B -focusontracks n1,n2,...
 The velocities of notes in all tracks except n are attenuated.
 .TP
-.B -focusonchannel n1,n2,...
+.B -focusonchannels n1,n2,...
 The velocities of notes in all channels except n are attenuated.
 .TP
 .B -attenuation n
@@ -131,6 +135,15 @@ Specifies the amount the note velocities are reduced by either
 .TP
 .B -nobends
 Suppresses all channel pitchbend commands.
+.TP
+.B -nopressure
+Suppresses all key and channel pressure (aftertouch) commands.
+.TP
+.B -nocntrl
+Suppresses all control change commands.
+.TP
+.B -zerochannels
+Moves all the channels to the first one.
 .TP
 .B -indrums  n1,n2,...
 Only allow percussions with codes n1,n2,...

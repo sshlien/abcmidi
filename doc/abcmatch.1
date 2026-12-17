@@ -1,10 +1,10 @@
-.TH ABCMATCH 1 2026-05-31 abcMIDI
+.TH ABCMATCH 1 2026-12-17 abcMIDI
 .SH NAME
 abcmatch \- Search for specific sequences of notes in an abc file composed of many tunes.
 .SH SYNOPSIS
 \fBabcmatch\fP \fIabc\ file\fP [\fB-c\fP] [\fB-v\fP] [\fB-r\fP] [\fB-con\fP]\
-    [\fB-fixed nn\fP] [\fB-qnt\fP] [\fB-lev\fP] [\fB-a\fP] [\fB-ign\fP]\
-    [\fB-br %d\fP] [\fB-tp abc reference file\fP] [\fB-ver\fP]\
+    [\fB-norhythm\fP] [\fB-fixed nn\fP] [\fB-qnt\fP] [\fB-lev n\fP] [\fB-a\fP] [\fB-ign\fP]\
+    [\fB-br %d\fP] [\fB-tp abc reference file\fP] [\fB-ver\fP] [\fB-h\fP]\
     [\fB-pitch_hist\fP] [\fB-wpitch_hist\fP] [\fB-length_hist\fP]\
     [\fB-interval_hist\fP] [\fB-pitch_table\fP] [\fB-interval_table\fP]\
  \fIreference\ number\fP
@@ -40,7 +40,10 @@ mainly used for debugging when the program does not do what was expected.
 .B -ver
 prints version number and then exits
 .TP
-.B --norhythm
+.B -h
+prints a summary of the options and then exits
+.TP
+.B -norhythm
 Causes the matching algorithm to ignore the length of notes in a bar,
 thus E3/2F/D GA2 would match EFD G2A. The option ignores \-r parameter
 since it is now irrelevant.
@@ -90,6 +93,21 @@ any larger interval    3
 
 Negative numbers are descending intervals.
 .TP
+.B -lev n
+Accepts small differences between bars: two bars match when their
+Levenshtein distance is less than n. This distance is the number of
+pitches, sampled as described for \-r, to add, remove or change to go from
+one to the other. Bars with fewer than 2n pitches must be identical.
+.TP
+.B -a
+Matches the bars of the template one by one, in any order, and reports
+every matching bar. By default the whole sequence of bars of the template
+must match.
+.TP
+.B -ign
+Ignores simple bars, which are those with fewer than three changes of
+pitch. This has no effect with \-r 0, \-norhythm, \-fixed and \-br.
+.TP
 .B -tp file name, reference number
 Substitute any tune for the template match.abc. When using this
 feature, the entire tune is used as a template. Abcmatch does not match
@@ -124,6 +142,14 @@ The pitch is indicated in midi units. Thus middle C is 60 and the
 pitches go up in semitone units. Following the pitch is a count
 of the number of times that note occurred.
 .TP
+.B -wpitch_hist
+Like \-pitch_hist, but each note counts for its length, where a quarter
+note is 24.
+.TP
+.B -interval_hist
+Produces a histogram of the intervals between successive notes, in
+semitones. Negative numbers are descending intervals.
+.TP
 .B -pitch_table or -interval_table
 Used to create a database for a collection of tunes in a file for
 future analysis.
@@ -134,4 +160,4 @@ future analysis.
 .SH AUTHOR
 This manual page was written by Ross Gammon based on abcmatch.txt by Seymour Shlien.
 .SH VERSION
-This man page describes abcmatch version 1.84 from May 20 2026.
+This man page describes abcmatch version 1.93 from December 10 2026.
