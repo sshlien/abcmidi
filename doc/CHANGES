@@ -16836,3 +16836,10 @@ missing: -c of abc2abc, -EA of abc2midi, -a, -ign, -lev, -wpitch_hist and
 of options were wrong: --norhythm for -norhythm in abcmatch.1, -chans for
 -chns, -focusontrack for -focusontracks and -focusonchannel for
 -focusonchannels in midicopy.1.
+
+midistats.1 follows the output of version 1.05: the order of the numbers
+of keysig and of the items 9 and 10 of trkinfo, the 6 numbers of
+-corestats, the values of -ppatfor, the units of 16 beats of
+-keystability, the channel numbers, and the lines metatext, tempo, ctempo,
+timesig, cprogram, pressure, pitchperplexity and pitchentropy, which were
+missing.
