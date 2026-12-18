@@ -436,6 +436,28 @@ a comma is returned in a tab separated list for all active channels
 except the percussion channel. Here is an example.
 .br
 2,3	3,4	4,11	5,6	6,3	7,3	8,6	9,3	11,2	12,1
+.PP
+-lpc
+.br
+Local progcolor. Displays the progcolor every 16 beats.
+If the musical arrangement varies across the midi file, the average
+progcolor vector may not reflect the static values. Here is
+a partial list of the progcolor vectors computed every 4 measures
+(assuming 4/4 time signature). The values separated by commas indicate
+the fraction of note-on messages for each of the progcolor groups
+(keyboard, guitar, and etc.) in 4 measure segment.
+.br
+...
+0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.349,0.000,0.000,0.000,0.000,0.651,0.000,0.000,0.000,0.000
+0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.307,0.000,0.000,0.000,0.000,0.011,0.682,0.000,0.000,0.000
+0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.252,0.000,0.000,0.000,0.000,0.000,0.748,0.000,0.000,0.000
+0.000,0.000,0.000,0.000,0.000,0.291,0.000,0.139,0.000,0.000,0.206,0.000,0.000,0.364,0.000,0.000,0.000
+...
+.br
+Each line displays the progcolor vector for a sequence of 16 beats
+in the midi file.
+
+
 
 .PP
 -ver
