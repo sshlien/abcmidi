@@ -1,13 +1,14 @@
-.TH ABC2ABC 1 abcMIDI "07 June 2011"
+.TH ABC2ABC 1 2026-12-17 abcMIDI
 .SH NAME
 abc2abc \- a simple abc checker/re-formatter/transposer
 .SH SYNOPSIS
-\fBabc2abc\fP \fIfile\fP [ \fB-s\fP ] [ \fB-n\fP ] [ \fB-b\fP ]
+\fBabc2abc\fP \fIfile\fP [ \fB-s\fP ] [ \fB-c\fP ] [ \fB-n\fP ] [ \fB-b\fP ]
 [ \fB-r\fP ] [ \fB-e\fP ] [ \fB-t \fP\fIsemitones\fP ] [ \fB-nda\fP ]
 [ \fB-u\fP ] [ \fB-d\fP ] [ \fB-v\fP ] [ \fB-V\fP\fIvoice number\fP]
 [\fB-P\fP\fIvoice number\fP] [\fB-nokeys\fP]
 [ \fB-nokeyf\fP] [ \fB-usekey\fP\fI(sharps/flats)\fP]
-[\fB-useclef\fP\fI(treble/clef)\fP] [ \fB-OCC\fP ]
+[\fB-useclef\fP \fI(treble/bass)\fP] [ \fB-OCC\fP ]
+[ \fB-X\fP \fIn\fP ] [ \fB-xref\fP \fIn\fP ] [ \fB-ver\fP ] [ \fB-h\fP ]
 .SH "DESCRIPTION"
 .PP
 .B abc2abc
@@ -33,6 +34,9 @@ Use redirection to save it to a file.
 Rework spacing in the file (which affects how notes are beamed together
 when the music is printed out). This option does not appear to be working
 correctly.
+.TP
+.B \-c
+Writes compact note lengths, with / instead of /2.
 .TP
 .BI \-n " X"
 Reformats the abc file with line breaks every \fIX\fP bars.
@@ -78,6 +82,9 @@ command is doubled (e.g. L:1/8 to L:1/4).
 .B \-ver
 Prints version number and exits.
 .TP
+.B \-h
+Prints a summary of the options and exits.
+.TP
 .BI \-V " X[,Y...]"
 For multivoiced abc files (i.e. contains V: field commands), only voices \fIX[,Y,...]\fP are copied.
 .TP
@@ -105,7 +112,8 @@ keys[sf] where sf specifies the number of flats (\-negative) or
 sharps (+positive) in the key signature. It is a number between
 \-5 and +5 inclusive.
 .TP
-.B \-useclef
+.BI \-useclef " clef"
+Sets the clef of the K: field to \fIclef\fP, treble or bass.
 This works with only the -t (transpose) and provided the abc
 file does not already have a clef command in the K: field. It
 does not support voices.
@@ -120,4 +128,4 @@ If you do not wish to change to this standard include the \-OCC flag.
 This manual page was written by Anselm Lingnau <lingnau@tm.informatik.uni-frankfurt.de> and is now supported by Seymour Shlien <fy733@ncf.ca>
 for the GNU/Linux system.
 .SH VERSION
-This man page describes abc2abc version 2.04 from January 22 2020.
+This man page describes abc2abc version 2.31 from December 10 2026.

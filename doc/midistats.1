@@ -1,20 +1,28 @@
-.TH MIDISTATS 1 abcMIDI "22 February 2026"
+.TH MIDISTATS 1 2026-12-17 abcMIDI
 .SH NAME
 \fBmidistats\fP \- program to summarize the statistical properties of a midi file
 .SH SYNOPSIS
+midistats [\-f] \fIfile\fP [\-CSV] [\-corestats] [\-pulseanalysis] [\-panal]
+[\-ppatfor \fIn\fP] [\-ppat] [\-ppathist] [\-pitchclass] [\-keystability]
+[\-nseqfor \fIn\fP] [\-nseq] [\-nseqtokens] [\-ver] [\-d \fIn\fP]
+.SH DESCRIPTION
 This is a long manual because the program extracts many different parameters
 from the midi file depending upon the options selected. This manual
 attempts to describe these parameters and how they are computed.
 These parameters are formatted in a way so they can be read by other
-applications such midiexplorer.tcl, runstats.tcl, and numerous Python
+applications such as midiexplorer.tcl, runstats.tcl, and numerous Python
 scripts. 
 
 Many of the options were designed specifically for analyzing the
 percussion track of the midi file. They are described in a separate
 section below (Other options).
-
-
-.SH DESCRIPTION
+.PP
+The output is printed to the screen. Without a file, midistats prints a
+summary of its options.
+.PP
+The channels are numbered from 1 to 16, so that the percussion channel is
+channel 10, except in the argument of the \-nseqfor option.
+.PP
 If you run midistats without any options other than the name of
 the midi input file, it will produce a table of values described
 here.  Each line of output starts with the name of the variable or
@@ -24,17 +32,28 @@ ntrks indicates the number of tracks in the midi file.
 .PP
 ppqn the number of midi pulses per quarter note.
 .PP
-keysig the key signature, followed by a major/minor flag,  the number
-of sharps (positive) or flats (negative) in the key, and the beat number
-where the key signature was found.
+metatext 3 is followed by the name of the track.
+.PP
+tempo the first tempo of the file in quarter notes per minute. Each change
+of tempo is given by ctempo, followed by the new tempo and the beat number
+where it was found.
+.PP
+keysig the name of the key, followed by the number of sharps (positive) or
+flats (negative) in the key signature, a flag which is 0 for a major key
+and 1 for a minor key, and the beat number where the key signature was
+found.
+.PP
+timesig the time signature, followed by the beat number where it was found.
 .PP
 trk is followed by the track number for which the following information
 applies.
 .PP
 program is followed by the channel number and the General Midi Program
-number.
+number. Each change of program in the same channel is given by cprogram,
+followed by the channel number, the program number and the beat number
+where it was found.
 .PP
-trkinfo is an array of 19 numbers which indicates the statistical properties
+trkinfo is an array of 22 numbers which indicates the statistical properties
 of the track of interest. The following data is given:
   0 the channel number,
   1 the first program assigned to this channel,
@@ -45,14 +64,15 @@ of the track of interest. The following data is given:
   6 the number of pitchbend messages,
   7 the number of control parameter messages,
   8 the number of pressure messages.
-  9 the number of distinct rhythm patterns for each channel
-  10 the number of pulses the channel was inactive
+  9 the number of pulses the channel was inactive
+  10 the number of distinct rhythm patterns for each channel
   11 the minimum pitch value
   12 the maximum pitch value
   13 the minimum note length in pulses
   14 the maximum note length in pulses
   15 the number of gaps in the channel
-  16 the entropy of the pitch class histogram for that channel
+  16 the perplexity of the pitch class histogram for that channel, which
+  is 2 to the power of its entropy
   17 the number of notes whose pitch were the same as the previous note
   18 the number of notes whose pitch changed by less than 4 semitones
   19 the number of notes whose pitch changed by 4 or more semitones
@@ -60,6 +80,12 @@ of the track of interest. The following data is given:
   21 the standard deviation of the note velocity
 
 (In event of a chords the maximum pitches are compared.) 
+.PP
+For the percussion channel, the items 4 and 5 are \-1 and 0, and the items
+from 11 are replaced by \-1 and 0.
+.PP
+If the midi file has only one track, trkinfo is followed by a line with
+the items 17 to 19 for all the channels of the track together.
 .PP
 After processing all the individual tracks, the following information
 applies to the entire midi file.
@@ -73,6 +99,8 @@ pitchbends specifies the total number of pitchbends in this file.
 .PP
 pitchbendin c n specifies the number of pitchbends n in channel c
 .PP
+pressure specifies the total number of pressure messages, if there are any.
+.PP
 progs is a list of all the midi programs addressed
 .PP
 progsact the amount of activity for each of the above midi programs.
@@ -83,13 +111,13 @@ a specific group of MIDI programs. Some of these groups are, keyboard
 instruments, brass instruments, wind instruments, and etc. More information
 can be found in the midiexplorer documentation.
 .PP
-drums is a list of all the percussion instruments (channel 9) that were
+drums is a list of all the percussion instruments (channel 10) that were
 used.
 .PP
 drumhits indicates the number of notes for each of the above percussion
 instruments.
 .PP
-pitches is a histogram for the 11 pitch classes (C, C#, D ...B)
+pitches is a histogram for the 12 pitch classes (C, C#, D ...B)
 that occur in the midi file.
 .PP
 key indicates the key of the music, the number of sharps (positive) or
@@ -101,21 +129,27 @@ histogram does not follow the histogram of a major or minor scale.
 (It may be the result of a mixture of two key signatures.)
 .PP
 rmaj the cross correlation coefficients with Craig Sapp's major key model
-for each of the 11 keys (C, C#, D, ...,B).
+for each of the 12 keys (C, C#, D, ...,B).
 .PP
-rmaj the cross correlation coefficients with Craig Sapp's minor key model
-for each of the 11 keys (C, C#, D, ...,B).
+rmin the cross correlation coefficients with Craig Sapp's minor key model
+for each of the 12 keys (C, C#, D, ...,B).
 .PP
 pitchact is a similar histogram but is weighted by the length of
 the notes.
 .PP
-chanvol indicates the value of the control volume commands in the
-midi file for each of the 16 channels. The maximum value is 127.
+chanvol indicates the value of the first control volume command in the
+midi file for each of the 16 channels, or 0 if there is none. The maximum
+value is 127.
 It scales the loudness of the notes (velocity) by its value.
 .PP
 chnact returns the amount of note activity in each channel.
 .PP
-trkact returns the number of notes in each track.
+trkact returns the number of notes in each track, after a first number
+which is always 0.
+.PP
+pitchperplexity and pitchentropy are the perplexity and the entropy, in
+bits, of the pitchact histogram. The perplexity is 2 to the power of the
+entropy.
 .PP
 totalrhythmpatterns is the total number of bar rhythm patterns for
 all channels except the percussion channel.
@@ -127,8 +161,8 @@ distinct rhythm patterns are counted as one.
 Midistats prints a number of arrays which may be useful in
 determining where the music in the track is a melody line or
 chordal rhythmic support. These arrays indicate the properties
-for each of the 16 channels. (The percussion channel 9 contains
-zeros.) In the case same channel occurs in several tracks, these
+for each of the 16 channels. (Only cnotes and spread are given for the
+percussion channel. The others are zeros.) In the case same channel occurs in several tracks, these
 numbers are the totals for all track containing that channel.
 Here is a description of these properties.
 .PP
@@ -172,9 +206,9 @@ dithered_quantization - small variations in the quantized note onsets.
 .br
 Lyrics - lyrics are present in the meta data
 .br
-programcmd - there may be multiple program changes in a midi channel
+programcmd - the number of program changes in the midi channels
 .br
-ntimesig - the number of time signature commands
+ntimesig - the number of time signature commands, if there are several
 
 
 
@@ -187,7 +221,8 @@ multiple number of options.
 .PP
 If you run midistats with the -CSV option, it will return the
 results in a form of comma separated values that can be loaded
-into a Python panda dataframe. Each line refers to one of the
+into a Python pandas dataframe. After a line with the names of the
+columns, each line refers to one of the
 16 midi channels. The following Python 3 code illustrates
 how you would load the midistats output into a dataframe.
 
@@ -210,7 +245,7 @@ where inputmidifilepath is the path to the midi file that
 you are using. (eg. 'clean_midi/Zero/Chi sei.mid')
 
 .PP
-The MIDI file devotes channel 9 to the percussion instruments
+The MIDI file devotes channel 10 to the percussion instruments
 and over 60 percussion instruments are defined in the MIDI
 standard. Though there is a lot of diversity in the percussion
 track, for most MIDI files only the first 10 or so percussion
@@ -232,16 +267,29 @@ of percussion descriptors.
 
 .SH OPTIONS
 .PP
+-f \fIfile\fP
+.br
+the midi input file. The \-f is only needed if the file comes after an
+option with a number, or if its name starts with a hyphen.
+
+.PP
+-CSV
+.br
+outputs the programs, cnotes, nnotes, nzeros, nsteps, njumps, rpats, pavg
+and spread arrays as comma separated values, as described above.
+
+.PP
 -corestats
 .br
-outputs a line with 5 numbers separated by tabs. eg
+outputs a line with 6 numbers separated by tabs. eg
 .br
-1       8       384     4057    375
+3       2       480     120     73      35
 .br
 It returns the number of tracks, the number of channels, the
-number of divisions per quarter note beat (ppqn),
-the number of note onsets in the midi file, and the maximum
-number of quarter note beats in midi file.
+number of divisions per quarter note beat (ppqn), the tempo in quarter
+notes per minute (the first one which is not 120, if it changes),
+the number of note onsets in the midi file, and the number of the last
+quarter note beat in the midi file, counting from 0.
 
 
 .PP
@@ -251,7 +299,7 @@ counts the number of note onsets as a function of its onset time
 relative to a beat, grouping them into 12 intervals and returns
 the result as a discrete probability density function. Generally,
 the distribution consists of a couple of peaks corresponding
-to quarter notes or eigth notes. If the distribution is flat,
+to quarter notes or eighth notes. If the distribution is flat,
 it indicates that the times of the note occurrences have not been
 quantized into beats and fractions. Here is a sample output.
 .br
@@ -275,24 +323,26 @@ indicates the time in the beat when the drum onset occurs. The bits
 are ordered from left to right (higher order bits to lower order
 bits). This is the order of bits that you would expect in a
 time series.
-Thus 0 indicates that there was no note onset in that beat, 1 indicates
-a note onset at the end of the beat, 4 indicates a note onset
-in the middle of the beat, and etc. The function returns a string
-of numbers ranging from 0 to 7 indicating the presence of note onsets
-for the selected percussion instrument for the sequence of beats
+Thus 0 indicates that there was no note onset in that beat, 8 indicates
+a note onset at the start of the beat, 2 indicates a note onset
+in the middle of the beat, 1 a note onset in the last quarter of the
+beat, and etc. After a line with the code number, the function returns a
+string of numbers ranging from 0 to 15 indicating the presence of note
+onsets for the selected percussion instrument for the sequence of beats
 in the midi file. Here is a truncated sample of the output.
 .br
-11 71 c1 1 11 51 f1 c1 1 11 51 e1 1 11 d1 c1 31 1 1 1 21 b1 d1 d1 51
+percnum = 35
 .br
-51 51 51 51 41 71 c1 11 1 11 41 11 1 11 41 11 1 11 41 11 31 51 41 11
+8 0 8 0 10 0 2 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0 8 0
 
 .PP
 -ppat
 .br
 midistats attempts to find two percussion instruments in the midi file
 which come closest to acting as the bass drum and snare drum.
-If it is unsuccessful, it returns a message of its failue. Otherwise,
-encodes the position of these drum onsets in a 8 bit byte for each
+If it is unsuccessful, it returns a message of its failure. Otherwise, it
+returns the code and the number of onsets of each of them, as shown below
+for \-ppathist, and encodes the position of these drum onsets in a 8 bit byte for each
 quarter note beat in the midi file. The lower (right) 4 bits encode the
 bass drum and the higher (left) 4 bits encode the snare drum in the
 same manner as described above for -ppatfor. The integers are printed
@@ -328,7 +378,7 @@ Returns the pitch class distribution for the entire midi file.
 .PP
 -keystability
 .br
-Seqments the midi file into 8 beat units (probably 2 bars), and
+Segments the midi file into 16 beat units (probably 4 bars), and
 for each segment it uses Craig Sapp's algorithm to determine the
 key signature based on the distribution of the pitch classes.
 It returns the number of sharps (positive number) or the number
@@ -336,6 +386,7 @@ of flats (negative number) for that key signature. For example,
 the key of G major or E minor would be represented by the value
 1.
 .br
+The last segment is not returned.
 The list of sharp/flats is returned in the line
 .br
 localkeysf  0 0 0 0 0 1 0 0 0 0 0 0 3 0 0 0 0 0 -1 -5 -5 -5 -5
@@ -353,21 +404,22 @@ minor key equivalents.
 .PP
 -nseqfor n
 .br
-Note sequence for channel n. This option produces a string of bytes
+Note sequence for channel n, where the channels are numbered from 0 to 15
+for this option only. After a line with the channel number, this option produces a string of bytes
 indicating the presence of a note in a time unit corresponding to
-an eigth note. Thus each quarter note beat is represented by two
+an eighth note. Thus each quarter note beat is represented by two
 bytes. The pitch class is represented by the line number on the
 staff, where 0 is C. Thus the notes on a scale are represented
 by 7 numbers, and sharps and flats are ignored. The line number is
 then converted to a bit position in the byte, so that the pitch
 classes are represented by the numbers 1,2,4,8, and etc. A chord
-of consisting of two note onsets would set two of the corresponding
+consisting of two note onsets would set two of the corresponding
 bits. If we were to represent the full chromatic scale consisting
 of 12 pitches, then we would require two-byte integers or
-twice of much memory.
+twice as much memory.
 .br
 Though the pitch resolution is not sufficient to distinguish
-major or minor chords, it should be sufficient to be identify some
+major or minor chords, it should be sufficient to identify some
 repeating patterns.
 .PP
 -nseq
@@ -377,19 +429,26 @@ percussion channel.
 .br
 .PP
 -nseqtokens
+.br
 Returns the number of distinct sequence elements for each channel.
 The channel number and number of distinct elements separated by
 a comma is returned in a tab separated list for all active channels
 except the percussion channel. Here is an example.
 .br
 2,3	3,4	4,11	5,6	6,3	7,3	8,6	9,3	11,2	12,1
+
+.PP
+-ver
 .br
+prints version number and then exits
 
--ver (version number)
-
+.PP
+-d \fIn\fP
+.br
+is reserved for debugging and has no effect in this version.
 
 .SH AUTHOR
 Seymour Shlien <fy733@ncf.ca>
-
-
+.SH VERSION
+This man page describes midistats version 1.05 from November 14 2026.
 

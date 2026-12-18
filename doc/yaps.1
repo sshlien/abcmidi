@@ -1,4 +1,4 @@
-.TH YAPS 1 abcMIDI "13 August 2005"
+.TH YAPS 1 2026-12-17 abcMIDI
 .SH NAME
 .B
 YAPS
@@ -6,7 +6,7 @@ YAPS
 .SH SYNOPSIS
 yaps \fIabc\ file\fP [\-d] [\-e\ <list>] [\-E] [\-l] [\-M \fIXXXxYYY\fP] \
 [\-N] [\-k nn] [\-o \fIfile\ name\fP] [\-P \-\fIss\fP] [\-s \fIXX\fP] [\-V]\
-[\-ver] [\-x] [\-OCC]
+[\-ver] [\-h] [\-x] [\-OCC]
 
 
 
@@ -22,6 +22,9 @@ not allowed but a range of reference numbers can be specified. For example,
 .TP
 .B -E
 Generates Encapsulated Postscript output.
+.TP
+.B -l
+Landscape mode.
 .TP
 .B -M \fIXXXxYYY\fP
 Set margin sizes in points where 28.3 points = 1cm and 72 points = 1 inch.
@@ -39,7 +42,6 @@ Specifies the output postscript file name.
 .B -P \fIss\fP
 Specifies the paper size where 0 is A4 and 1 is US Letter
 or XXXxYYY sets the paper size in point units.
- units.
 .TP
 .B  -s \fIXX\fP
 Specifies the scaling factor (default is 0.7)
@@ -51,6 +53,9 @@ Voices are printed out separately for a multi-voice tune. Otherwise they
 .TP
 .B -ver
 Prints version number and exits.
+.TP
+.B -h
+Prints a summary of the options and exits.
 .TP
 .B  -x
 Print tune number in X: field
@@ -73,15 +78,19 @@ you should not be restricted by compiled-in limits.
 * Multiple voices drawn with notes played at the same time aligned.
 .PP
 * Supports special characters using ISO latin 1 font. Special
-characters are created with a TeX-like code e.g. \'E or a 3 digit octal
-code e.g. \e315 .
-.PP
-* Supports the following clefs : baritone, tenor, alto, mezzo, soprano,
-treble, bass. Recommended use is
+characters are created with a TeX-like code e.g. \e'E or a 3 digit octal
+code e.g. \e315 . A backslash is written as \e\e.
 .PP
 * Invisible rests (x) are displayed like normal rests.
 .PP
 * Nonnumeric voice id's, eg. V: soprano are accepted.
+.PP
+* Draws the microtones of the notes: quarter tone signs for 1/2 and 3/2,
+e.g. ^1/2C, and a sharp or a flat with the microtone above it for the
+others.
+.PP
+* Supports the following clefs : baritone, tenor, alto, mezzo, soprano,
+treble, bass. Recommended use is
 .PP
   I:clef=bass
 .PP
@@ -197,5 +206,5 @@ Seymour Shlien <fy733@ncf.ca>
 More complete documentation can be found in abcguide.txt which
 comes with the abcMIDI distribution package.
 .SH VERSION
-This man page describes version 1.39 August 13 2005.
+This man page describes yaps version 2.06 from December 10 2026.
 

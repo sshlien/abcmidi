@@ -16817,3 +16817,29 @@ so that tune 2 of abcm2ps's sample3.abc got this error and tunes 3 to 7
 got no MIDI file.  Fixes issue #64.  New golden test
 abc2midi_chord_unclosed and exit-status test
 abc2midi_chord_unclosed_next_tune (samples/chord_unclosed.abc).
+
+December 17 2026 [RK]
+
+Man pages: the date and the project name of the .TH line were swapped, so
+that the footer of each page had abcMIDI in the place of the date and the
+date in the place of the project.  The dates are now written as
+YYYY-MM-DD and are those of the last change of the content of each page.
+
+yaps.1 shows the TeX-like code \'E of an accented letter again: groff
+replaced \' by an acute accent.
+
+The man pages of abc2abc, abc2midi, abcmatch, midi2abc, midicopy and yaps
+describe the current versions of the programs, with the options that were
+missing: -c of abc2abc, -EA of abc2midi, -a, -ign, -lev, -wpitch_hist and
+-interval_hist of abcmatch, -noly, -d and -ver of midi2abc, -nopressure,
+-nocntrl and -zerochannels of midicopy, -l of yaps, and -h.  These names
+of options were wrong: --norhythm for -norhythm in abcmatch.1, -chans for
+-chns, -focusontrack for -focusontracks and -focusonchannel for
+-focusonchannels in midicopy.1.
+
+midistats.1 follows the output of version 1.05: the order of the numbers
+of keysig and of the items 9 and 10 of trkinfo, the 6 numbers of
+-corestats, the values of -ppatfor, the units of 16 beats of
+-keystability, the channel numbers, and the lines metatext, tempo, ctempo,
+timesig, cprogram, pressure, pitchperplexity and pitchentropy, which were
+missing.
