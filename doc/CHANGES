@@ -16843,3 +16843,17 @@ of keysig and of the items 9 and 10 of trkinfo, the 6 numbers of
 -keystability, the channel numbers, and the lines metatext, tempo, ctempo,
 timesig, cprogram, pressure, pitchperplexity and pitchentropy, which were
 missing.
+
+
+December 18 2026 [SS]
+
+Midistats: added a new option -lpc to determine the local progcol vectors
+(program color vectors) for each time interval corresponding to 16 beats
+(or 4 measures of 4/4. This is an experimental feature. Presently,
+the progcol vector reflects the entire midi file. It is likely that
+there are small variations in this vector so that average vector is
+not really representative. Further work will be done to attempt
+to get representative values. Other local features are planned to
+be extracted in the future.
+
+

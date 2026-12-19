@@ -17,7 +17,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
 */
  
-#define VERSION "1.05 November 14 2026 midistats"
+#define VERSION "1.06 December 17 2026 20:32 midistats"
 
 /* midistrats.c is a descendent of midi2abc.c which was becoming to
    large. The object of the program is to extract statistical characterisitic 
@@ -98,6 +98,7 @@ int format; /* MIDI file type                                   */
 int debug;
 int noOutput;
 int keystabilityAnalysis;
+int localProgramColorAnalysis; /* [SS] 2026.12.18 */
 int pulseanalysis;
 int percanalysis;
 int percpattern;
@@ -131,6 +132,7 @@ int tempocount=0;  /* number of tempo indications in MIDI file */
 int stats = 0; /* flag - gather and print statistics            */
 
 int keystabilityAnalysis = 0;
+int localProgramColorAnalysis = 0;
 int pulseanalysis = 0;
 int percanalysis = 0;
 int percpattern = 0;
@@ -220,6 +222,7 @@ struct notememory {int eighthUnit;
 struct notememory tracknm;
 
 int progcolor[17]; /* used by stats_program */
+int localprogcolor[17]; 
 int drumhistogram[100]; /* counts drum noteons */
 int pitchhistogram[12]; /* pitch distribution for non drum notes */
 int channel2prog[17]; /* maps channel to program */
@@ -227,6 +230,7 @@ int channel2nnotes[17]; /*maps channel to note count */
 int chnactivity[17]; /* [SS] 2018-02-02 */
 int trkactivity[40]; /* [SS] 2023-10-25 */
 int progactivity[128]; /* [SS] 2018-02-02 */
+float localprogactivity[128]; /* [SS] 2026-12-11 */
 int pitchclass_activity[12]; /* [SS] 2018-02-02 */
 int chanpitchhistogram[204]; /* [SS] 2023-09-13 */
 int local_pitchclass_activity[12]; /* [SS] 2026-02-08 */
@@ -512,6 +516,24 @@ for (i=0;i<128;i++) {
   }
 }
 
+/* [SS] 2026-12-18 */
+void determine_local_progcolor ()
+{
+int i;
+int npulses;
+for (i=0;i<17;i++) localprogcolor[i] =0;
+npulses = 0;
+for (i=0;i<128;i++) {
+  localprogcolor[progmapper[i]] += localprogactivity[i];
+  npulses  = npulses + localprogactivity[i];
+  }
+if (npulses > 0) 
+  for (i=0;i<17;i++) printf("%5.3f,",localprogcolor[i]/(double) npulses);
+else 
+  for (i=0;i<17;i++) printf("%5.3f,",(double) localprogcolor[i]);
+   
+printf("\n");
+}
 
 /* [SS] 2018-04-24 */
 void output_progs_data () {
@@ -921,6 +943,9 @@ void stats_noteon(int chan,int pitch,int vol)
  cpitch = pitch % 12;
  channel_used_in_track[chan+1]++; /* [SS] 2023-09-06 */
  dithermargin = unitDivision/2 - 1; 
+ lastEvent++;
+ midievents[lastEvent].onsetTime = Mf_currtime;
+ midievents[lastEvent].channel = chan;
  if (vol == 0) {
     /* treat as noteoff */
     stats_noteoff(chan,pitch,vol);
@@ -1010,6 +1035,7 @@ void stats_noteoff(int chan,int pitch,int vol)
   pitchclass_activity[pitch % 12] += length;
   program = trkdata.program[chan+1];
   progactivity[program] += length;
+
   channel_active[chan+1]--;
   /* [SS] 2018-04-18 */
   if(Mf_currtime > lastTick[chan*128+pitch] && channel_active[chan+1] == 0) 
@@ -1173,6 +1199,7 @@ void load_header (int format, int ntrks, int ldivision)
   halfdivision = ldivision/2;
   divisionsPerBar = division*beatsPerBar;
   divisionsPer4Bar = divisionsPerBar*4;
+  unitDivision = divisionsPerBar/24;
   lasttrack = ntrks;
   for (i=0;i<17;i++) channel_active[i] = 0; /* for counting number of channels*/
 }
@@ -1537,6 +1564,39 @@ for (i = 0; i < lastEvent; i++) {
   }
 }
 
+void reset_localprogramactivity () {
+int i;
+for (i=0;i<128;i++) localprogactivity[i] = 0.0; /* [SS] 2026-12-11 */
+}
+
+
+/* [SS] 2026-12-18 */
+void localProgramAnalysis () {
+int i;
+int channel;
+int pitch;
+int bar4Index, lastbar4Index;
+int sf;
+int program;
+extern int lastsf;
+lastbar4Index = 0;
+determine_local_progcolor(); 
+reset_localprogramactivity(lastbar4Index);
+for (i = 0; i < lastEvent; i++) {
+  channel = midievents[i].channel;
+  if (channel == 9) continue;
+  //printf("midievents[%d].onsetTime = %d\n",i,midievents[i].onsetTime);
+  bar4Index = midievents[i].onsetTime/divisionsPer4Bar;
+  if (bar4Index != lastbar4Index) {
+       determine_local_progcolor(); 
+       reset_localprogramactivity(lastbar4Index);
+       lastbar4Index = bar4Index;
+       }
+ 
+  program = trkdata.program[channel+1];
+  localprogactivity[program] += 1.0; /* [SS] 2026-12-11 */
+ }
+}
 
 void reset_local_pitchclass_activity (int barIndex) {
 int i;
@@ -1547,6 +1607,8 @@ float dif;
 //printf("%d\t",barIndex);
 for (i=0;i<12;i++) local_pitchclass_activity[i] = 0;
 }
+
+
 
 void output_perc_pattern (int i) {
 int left,right;
@@ -1945,6 +2007,13 @@ int process_command_line_arguments(int argc,char *argv[])
           stats = 0;
           }
 
+  arg = getarg("-lpc",argc,argv); /* [SS] 2026.12.18 */
+  if (arg != -1) {
+          noOutput = 0;
+          localProgramColorAnalysis = 1;
+          stats =0;
+          }
+
   
   arg = getarg("-pulseanalysis",argc,argv);
   if (arg != -1) {
@@ -2041,6 +2110,7 @@ int process_command_line_arguments(int argc,char *argv[])
     printf("         -corestats\n");
     printf("         -CSV\n");
     printf("         -keystability\n");
+    printf("         -lpc\n");
     printf("         -pulseanalysis\n");
     printf("         -panal\n");
     printf("         -ppat\n");
@@ -2074,6 +2144,11 @@ if (noOutput == 1) outputChannelSummaryCsv();
 void loadEvents() {
 int i;
 initfunc_for_loadNoteEvents();
+if (localProgramColorAnalysis) {
+   Mf_noteon = stats_noteon;
+   Mf_noteoff = stats_noteoff;
+   Mf_program = stats_program;
+   }
 Mf_getc = filegetc;
 maximumPulse = 0;
 mfread();
@@ -2116,6 +2191,9 @@ if (pitchclassanalysis) {
 if (keystabilityAnalysis) {
    localPitchClassAnalysis();
    }
+if (localProgramColorAnalysis) {
+   localProgramAnalysis();
+   }
 }
 
 
@@ -2126,9 +2204,11 @@ int main(int argc, char *argv[])
   // verify_arrays();
   arg = process_command_line_arguments(argc,argv);
   if(stats == 1)  midistats(argc,argv);
+  noOutput = 1;
   if(pulseanalysis || corestats || percanalysis ||\
     percpatternfor || percpattern || percpatternhist ||\
-    pitchclassanalysis || nseqfor || nseqdistinct || keystabilityAnalysis) loadEvents();
+    pitchclassanalysis || nseqfor || nseqdistinct ||\
+    keystabilityAnalysis || localProgramColorAnalysis) loadEvents();
   if (F != NULL) fclose(F); /* [RK] 2026-11-14 */
   if (outhandle != stdout) fclose(outhandle);
   return 0;

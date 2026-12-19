@@ -6,7 +6,7 @@ abc2abc  version 2.31 December 10 2026
 yaps     version 2.06 December 10 2026
 abcmatch version 1.93 December 10 2026
 midicopy version 1.40 August 11 2024
-midistats version 1.05 November 14 2026
+midistats version 1.06 December 17 2026
 mftext   version 1.00 November 15 2026
 
 24th January 2002
