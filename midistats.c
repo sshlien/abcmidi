@@ -17,7 +17,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
 */
  
-#define VERSION "1.06 December 17 2026 20:32 midistats"
+#define VERSION "1.07 December 26 2026 midistats"
 
 /* midistrats.c is a descendent of midi2abc.c which was becoming to
    large. The object of the program is to extract statistical characterisitic 
@@ -80,7 +80,6 @@ void clearTrackNm ();
 extern long Mf_toberead;
 
 static FILE *F;
-static FILE *outhandle; /* for producing the abc file */
 
 int tracknum=0;  /* track number */
 int lasttrack = 0; /* lasttrack */
@@ -1988,6 +1987,10 @@ int process_command_line_arguments(int argc,char *argv[])
   arg = getarg("-ver",argc,argv);
   if (arg != -1) {printf("%s\n",VERSION); exit(0);}
 
+  if (getarg("-o",argc,argv) != -1) {
+    fatal_error("midistats: -o is not supported; redirect standard output instead");
+  }
+
   stats = 1;
 
   arg = getarg("-d",argc,argv);
@@ -2086,15 +2089,6 @@ int process_command_line_arguments(int argc,char *argv[])
 	  stats = 0;
           }
 
-
-  arg = getarg("-o",argc,argv);
-  if ((arg != -1) && (arg < argc))  {
-    outhandle = efopen(argv[arg],"w");  /* open output abc file */
-  } 
-  else {
-    outhandle = stdout;
-  };
-
   arg = getarg("-f", argc, argv);
   if (arg == -1) {
     arg = huntfilename(argc, argv);
@@ -2102,7 +2096,6 @@ int process_command_line_arguments(int argc,char *argv[])
 
   if ((arg != -1) && (arg < argc)) {
     F = efopen(argv[arg],"rb");
-/*    fprintf(outhandle,"%% input file %s\n", argv[arg]); */
   }
   else {
     printf("midistats version %s\n  usage :\n",VERSION);
@@ -2210,6 +2203,5 @@ int main(int argc, char *argv[])
     pitchclassanalysis || nseqfor || nseqdistinct ||\
     keystabilityAnalysis || localProgramColorAnalysis) loadEvents();
   if (F != NULL) fclose(F); /* [RK] 2026-11-14 */
-  if (outhandle != stdout) fclose(outhandle);
   return 0;
 }

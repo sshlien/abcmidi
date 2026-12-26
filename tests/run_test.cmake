@@ -151,6 +151,23 @@ endif()
 
 if(TYPE MATCHES "^(abc2midi|mftext|midistats)$")
   run_via_mid("${raw}" "${bin}")
+  if(TYPE STREQUAL "midistats")
+    # The unsupported -o option used to truncate an existing file (#111).
+    set(dest "${TMPDIR}/${tag}.rejected")
+    file(WRITE "${dest}" "keep")
+    execute_process(
+      COMMAND ${LAUNCHER} "${bin}" "${midfile}" -o "${dest}"
+      RESULT_VARIABLE rc
+      OUTPUT_VARIABLE stats
+      ERROR_VARIABLE err
+    )
+    file(READ "${dest}" saved)
+    if(NOT rc STREQUAL "1" OR NOT err MATCHES "-o is not supported" OR NOT stats STREQUAL ""
+       OR NOT saved STREQUAL "keep")
+      message(FATAL_ERROR
+        "midistats -o should fail without writing output (rc=${rc}):\n${err}")
+    endif()
+  endif()
 
 elseif(TYPE STREQUAL "midi2abc")
   run_via_mid("${raw}" "${bin}" -f)
