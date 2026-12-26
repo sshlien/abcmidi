@@ -17,7 +17,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
 */
  
-#define VERSION "1.06 December 17 2026 20:32 midistats"
+#define VERSION "1.07 December 26 2026 midistats"
 
 /* midistrats.c is a descendent of midi2abc.c which was becoming to
    large. The object of the program is to extract statistical characterisitic 
@@ -786,8 +786,6 @@ for (i=1;i<17;i++) {
    if (lasttrack == 1) { /* 2025.11.26 */
    printf(" %d %d %d\n",tracknm.zeroCount,tracknm.stepCount,tracknm.jumpCount);
    }
-
-   channel2nnotes[i] += trkdata.notecount[i] + trkdata.chordcount[i];
   }
 }
 
