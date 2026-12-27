@@ -119,9 +119,11 @@ int ntimesigs = 0;
 
 
 struct eventstruc {int onsetTime;
+                   int offsetTime; /* [SS] 2026-12-22 */
                    unsigned char channel;
 		   unsigned char pitch;
 		   unsigned char velocity;
+		   unsigned char program; /* [SS] 2026-12-20 */
                    ;} midievents[50000];
 
 int lastEvent = 0;
@@ -507,13 +509,17 @@ void stats_header (int format, int ntrks, int ldivision)
   for (i=0;i<40;i++) trkactivity[i]=0; /* [SS] 2023-10-25 */
 }
 
-void determine_progcolor ()
+int determine_progcolor ()
 {
 int i;
+int progColorAction;
 for (i=0;i<17;i++) progcolor[i] =0;
+progColorAction = 0;
 for (i=0;i<128;i++) {
   progcolor[progmapper[i]] += progactivity[i];
+  progColorAction += progactivity[i];
   }
+return progColorAction;
 }
 
 /* [SS] 2026-12-18 */
@@ -553,7 +559,6 @@ int i;
 void stats_interpret_pulseCounter () {
 int i,j;
 int maxcount,ncounts,npeaks,npositives,peaklimit;
-int maxloc;
 float threshold,peak;
 int decimate;
 float tripletsCriterion8,tripletsCriterion4;
@@ -567,7 +572,6 @@ if (division > 2047) return; /* PPQN is too large for pulseCounter */
 for (i=0;i<division;i++) {
   ncounts = ncounts + pulseCounter[i];
   if (pulseCounter[i] > maxcount) {
-       maxloc = i;
        maxcount = pulseCounter[i];
        } 
   } 
@@ -600,13 +604,18 @@ if (tripletsCriterion8 > 0.10 || tripletsCriterion4 > 0.10) printf("triplets\n")
 if (pulseDistribution[0]/(float) ncounts > 0.95) printf("qnotes");
 }
 
+void ProgramAnalysis();
+
+void load_finish();
+
+
 void stats_finish()
 {
 int i; /* [SDG] 2020-06-03 */
 int npulses;
 int nprogs;
-double delta;
-
+int progColorAction;
+load_finish(); /* [SS] 2026-12-25 */
 
 npulses = trkdata.npulses[0]; 
 printf("npulses %d\n",trkdata.npulses[0]);
@@ -626,20 +635,18 @@ if (ntimesigs > 1)
 
 
 nprogs = 0; /* [SS] 2018-04-24 */
+ProgramAnalysis(); 
 for (i=1;i<128;i++)
   if(progactivity[i] >0) nprogs++;
 if (nprogs > 0) output_progs_data();
 else {
-  for (i=0;i<17;i++) 
-    if(chnactivity[i] > 0) 
-       progactivity[channel2prog[i]] += chnactivity[i]; /* [SS] 2023-06-25 */
-  output_progs_data();
+printf("**** error: nprogs = %d\n",nprogs);
   }
 
-determine_progcolor();
+progColorAction = determine_progcolor();
 printf("\nprogcolor ");
-if (npulses > 0)
-  for (i=0;i<17;i++) printf("%5.2f ",progcolor[i]/(double) npulses);
+if (progColorAction > 0)
+  for (i=0;i<17;i++) printf("%5.2f ",progcolor[i]/(double) progColorAction);
 else 
   for (i=0;i<17;i++) printf("%5.2f ",(double) progcolor[i]);
 printf("\n");
@@ -693,10 +700,8 @@ float histogram_perplexity (int *histogram, int size)
   float e,p;
   total = 0;
   entropy = 0.0;
-  //printf("\nhistogram_entropy of:");
   for (i=0;i<size;i++) {
     total += histogram[i];
-    //printf(" %d",histogram[i]);
     } 
   for (i=0;i<size;i++) {
     if (histogram[i] < 1) continue;
@@ -704,7 +709,6 @@ float histogram_perplexity (int *histogram, int size)
     e = p*log(p);
     entropy = entropy + e;
     } 
-  //printf("\n");
   return pow(2.0,-entropy/log(2.0));
   } 
 
@@ -825,7 +829,6 @@ void stats_trackend()
 {
  int chan;
  int i;
- float entropy;
  if (trkdata.npulses[0] < Mf_currtime) trkdata.npulses[0] = Mf_currtime;
  for (chan = 1; chan < 17; chan++) /* [SS] 2023-09-06 */
    if (channel_used_in_track[chan] > 0) trkdata.quietTime[chan] += (trkdata.npulses[0] - trkdata.lastNoteOff[chan]); 
@@ -934,7 +937,6 @@ void stats_noteon(int chan,int pitch,int vol)
  int delta;
  int barnum;
  int unit;
- int eigthunit;
  int dithermargin; /* [SS] 2023-08-22 */
  int cpitch; /* [SS] 2023-09-13 */
  int pulsePosition;
@@ -943,9 +945,17 @@ void stats_noteon(int chan,int pitch,int vol)
  cpitch = pitch % 12;
  channel_used_in_track[chan+1]++; /* [SS] 2023-09-06 */
  dithermargin = unitDivision/2 - 1; 
- lastEvent++;
+
  midievents[lastEvent].onsetTime = Mf_currtime;
  midievents[lastEvent].channel = chan;
+ midievents[lastEvent].pitch = pitch; /* [SS] 2026-12-21*/
+ midievents[lastEvent].program = 0; /* [SS] 2026-12-22*/
+ lastEvent++;
+ if (lastEvent > 49999) {
+printf("Midi file is to big. Midistats is aborted\n");
+exit(0);
+}
+
  if (vol == 0) {
     /* treat as noteoff */
     stats_noteoff(chan,pitch,vol);
@@ -993,7 +1003,6 @@ void stats_noteon(int chan,int pitch,int vol)
   barChn[chan].rhythmPattern = barChn[chan].rhythmPattern |= (1UL << unit);
   chanpitchhistogram[chan*12+cpitch]++;  /* [SS] 2023-09-13 */
 
-  eigthunit = Mf_currtime/halfdivision;
   beatnumber = Mf_currtime/division;
 
   updateNotememory (beatnumber,  chan,  pitch); 
@@ -1017,10 +1026,29 @@ void stats_eot () {
 trkdata.lastNoteOff[0] = Mf_currtime; /* [SS] 2022.08.24 */
 }
 
+
+int match_noteoff_with_past_noteon (int chanpitch) {
+int i,j;
+int chpitch;
+for (i = 0; i<10; i++) {
+  j = lastEvent -i; 
+  if (j < 0) break;
+  if (midievents[j].pitch == 128) continue;
+  chpitch = 128*midievents[j].channel + midievents[j].pitch;
+  if (chpitch == chanpitch) {
+    return j;
+   }
+ }
+ printf("match failed\n");
+}
+
 void stats_noteoff(int chan,int pitch,int vol)
 {
   int length;
   int program;
+  int chanpitch;
+  int matching_noteon;
+  int offsetTime;
   /* ignore if there was no noteon */
   if (lastTick[chan*128+pitch] == -1) return;
   length = Mf_currtime - lastTick[chan*128+pitch];
@@ -1045,6 +1073,9 @@ void stats_noteoff(int chan,int pitch,int vol)
      lastTick[chan*128+pitch] = Mf_currtime; /* handle stuck note [SS] 2023.08.30 */
      channel_active[chan+1] = 0;
      }
+chanpitch = chan*128+pitch;
+matching_noteon = match_noteoff_with_past_noteon (chanpitch); 
+midievents[matching_noteon].offsetTime = Mf_currtime;
 }
 
 
@@ -1066,16 +1097,21 @@ void stats_program(int chan,int program)
 {
 int beatnumber;
 if (program <0 || program > 127) return; /* [SS] 2018-03-06 */
+midievents[lastEvent].onsetTime = Mf_currtime;
+midievents[lastEvent].program = program;
+midievents[lastEvent].channel = chan;
+midievents[lastEvent].pitch = 128; /* 128 signals program change */
+/* printf("program %d for chan %d at lastEvent=%d\n",program,chan,lastEvent);*/ 
+lastEvent++;
 if (trkdata.program[chan+1] != 0) {
   beatnumber = Mf_currtime/division;
   if (noOutput == 0) printf("cprogram %d %d %d\n",chan+1,program,beatnumber);
-  /* count number of times the program was modified for a channel */
+  /* programp[0] counts all program messages */
   trkdata.program[0] = trkdata.program[0]+1;
   } else {
   if (noOutput == 0) printf("program %d %d\n",chan+1,program);
   trkdata.program[chan+1] = program;
   }
-  if (channel2prog[chan+1]== 0) channel2prog[chan+1] = program; /* [SS] 2023-06-25*/
 }
 
 
@@ -1264,16 +1300,33 @@ void dumpMidievents (int from , int to)
 {
 int i;
 for (i = from; i < to; i++) {
-  printf("%5d %d %d %d\n",midievents[i].onsetTime, midievents[i].channel,
-		  midievents[i].pitch, midievents[i].velocity);
+  if (midievents[i].pitch < 128) 
+  printf("%d  %5d %5d %d %d %d %d\n",i,midievents[i].onsetTime,\
+ midievents[i].offsetTime, midievents[i].channel,midievents[i].pitch,\
+ midievents[i].velocity,midievents[i].program);
+
+  else printf("%d program changed to %d\n",midievents[i].onsetTime,\
+   midievents[i].program);
   }
 }
 
-void load_finish()
-{
-qsort(midievents,lastEvent,sizeof(struct eventstruc),int_compare_events);
-/*dumpMidievents(0,50);*/
+void propagate_program_number () {
+int i;
+int program,chan;
+program = 0;
+for (i=0;i<lastEvent;i++)
+  {
+  chan = midievents[i].channel;
+  if (midievents[i].pitch == 128) {
+    program = midievents[i].program;
+    channel2prog[chan+1] = program; /* [SS] 2026-12-22*/
+    } else {
+   /* noteon */
+   midievents[i].program = channel2prog[chan+1];
+   } 
+  } 
 }
+
 
 
 void pulseHistogram() {
@@ -1365,9 +1418,7 @@ int channel;
 int pitchclass;
 int onset;
 int index;
-int remainder;
 int noteNum;
-int part;
 half = division/2;
 for (i = 0; i<8000; i++) pseq[i] = 0;
 for (i = 0; i <lastEvent; i++) {
@@ -1569,42 +1620,53 @@ int i;
 for (i=0;i<128;i++) localprogactivity[i] = 0.0; /* [SS] 2026-12-11 */
 }
 
+/* [SS] 2026-12-25 */
+void ProgramAnalysis () {
+int i;
+int program;
+int pitch;
+int length;
+for (i=0;i<128;i++) progactivity[i] = 0;
+for (i = 0; i < lastEvent; i++) {
+  program = midievents[i].program;
+  pitch = midievents[i].pitch;
+  if (pitch == 128) continue;
+  length = midievents[i].offsetTime - midievents[i].onsetTime;
+  progactivity[program] += length;
+  }
+}
 
 /* [SS] 2026-12-18 */
 void localProgramAnalysis () {
 int i;
 int channel;
-int pitch;
 int bar4Index, lastbar4Index;
-int sf;
 int program;
+int length;
 extern int lastsf;
 lastbar4Index = 0;
-determine_local_progcolor(); 
+/* determine_local_progcolor(); [SS] 2027-12-20 */
 reset_localprogramactivity(lastbar4Index);
 for (i = 0; i < lastEvent; i++) {
   channel = midievents[i].channel;
+  program = midievents[i].program;
+  length = midievents[i].offsetTime - midievents[i].onsetTime;
   if (channel == 9) continue;
   //printf("midievents[%d].onsetTime = %d\n",i,midievents[i].onsetTime);
   bar4Index = midievents[i].onsetTime/divisionsPer4Bar;
-  if (bar4Index != lastbar4Index) {
+  if (bar4Index == lastbar4Index) localprogactivity[program] += (double) length; /* [SS] 2026-12-25 */
+  else  {
        determine_local_progcolor(); 
        reset_localprogramactivity(lastbar4Index);
        lastbar4Index = bar4Index;
        }
  
-  program = trkdata.program[channel+1];
-  localprogactivity[program] += 1.0; /* [SS] 2026-12-11 */
  }
+determine_local_progcolor(); 
 }
 
 void reset_local_pitchclass_activity (int barIndex) {
 int i;
-int sf;
-float dist[12];
-float maxdiscrepancy;
-float dif;
-//printf("%d\t",barIndex);
 for (i=0;i<12;i++) local_pitchclass_activity[i] = 0;
 }
 
@@ -1700,7 +1762,6 @@ float best;
 int bestIndex,bestMode;
 int sf; /* number of flats or sharps (flats negative) */ 
 int total;
-float fnorm;
 
 c2M = 0.0;
 c2m = 0.0;
@@ -1770,7 +1831,6 @@ float c2M,c2m,h2,hM,hm;
 float rmaj[12],rmin[12];
 float best;
 float fnorm;
-float total;
 float hist[12];
 int bestIndex,bestMode;
 int sf; /* number of flats or sharps (flats negative) */ 
@@ -1788,7 +1848,6 @@ h2 = 0.0;
 best = 0.0;
 bestIndex = 0;
 bestMode = -1;
-total =0;
 fnorm = 0.0;
 for (i=0;i<12;i++) {
    fnorm = hist[i] + fnorm;
@@ -1983,7 +2042,6 @@ int huntfilename(int argc, char *argv[])
 
 int process_command_line_arguments(int argc,char *argv[])
 {
-  int val;
   int arg;
   arg = getarg("-ver",argc,argv);
   if (arg != -1) {printf("%s\n",VERSION); exit(0);}
@@ -2131,79 +2189,86 @@ int process_command_line_arguments(int argc,char *argv[])
 
 
 
-void midistats(int argc, char *argv[])
-{
-initfunc_for_stats();
-Mf_getc = filegetc;
-mfread();
-if (noOutput == 0)  stats_finish(); 
-if (noOutput == 0) outputChannelSummary(); 
-if (noOutput == 1) outputChannelSummaryCsv();
-}
+	void midistats()
+	{
+	initfunc_for_stats();
+	Mf_getc = filegetc;
+	mfread();
+	if (noOutput == 0)  stats_finish(); 
+	if (noOutput == 0) outputChannelSummary(); 
+	if (noOutput == 1) outputChannelSummaryCsv();
+	}
 
-void loadEvents() {
-int i;
-initfunc_for_loadNoteEvents();
-if (localProgramColorAnalysis) {
-   Mf_noteon = stats_noteon;
-   Mf_noteoff = stats_noteoff;
-   Mf_program = stats_program;
-   }
-Mf_getc = filegetc;
-maximumPulse = 0;
-mfread();
-lastBeat = maximumPulse/division;
-load_finish();
-if (pulseanalysis) pulseHistogram(); 
-if (percanalysis) {
-	drumanalysis();
-        for (i = 0; i< 100; i++) {
-          if (drumhistogram[i] > 0) printf("%d %d\t",i,drumhistogram[i]);
-        }
-        printf("\n");
-      }
-if (percpattern) {
-    drumanalysis();
-    percsummary();
-    output_drumpat("%02x ");
-    }
-if (percpatternfor) {
-    drumpattern(percnum);
-    output_drumpat("%d ");
-    }
-if (percpatternhist) {
-    drumanalysis();
-    percsummary();
-    drumPatternHistogram();
-    }
-if (nseqfor) {
-    noteseqmap(nseqchn);
-    print_pseq();  
-    }
-if (nseqdistinct) {
-   allDistinctNoteSeq(); 
-   }
-if (corestats) corestatsOutput();
-if (pitchclassanalysis) {
-   pitchClassAnalysis();
-   outputPitchClassHistogram(); 
-   }
-if (keystabilityAnalysis) {
-   localPitchClassAnalysis();
-   }
-if (localProgramColorAnalysis) {
-   localProgramAnalysis();
-   }
-}
+	void load_finish()
+	{
+	qsort(midievents,lastEvent,sizeof(struct eventstruc),int_compare_events);
+	propagate_program_number();
+	/* dumpMidievents(0,lastEvent); */
+	}
+
+	void loadEvents() {
+	int i;
+	initfunc_for_loadNoteEvents();
+	if (localProgramColorAnalysis) {
+	   Mf_noteon = stats_noteon;
+	   Mf_noteoff = stats_noteoff;
+	   Mf_program = stats_program;
+	   }
+	Mf_getc = filegetc;
+	maximumPulse = 0;
+	mfread();
+	lastBeat = maximumPulse/division;
+	load_finish();
+	if (pulseanalysis) pulseHistogram(); 
+	if (percanalysis) {
+		drumanalysis();
+		for (i = 0; i< 100; i++) {
+		  if (drumhistogram[i] > 0) printf("%d %d\t",i,drumhistogram[i]);
+		}
+		printf("\n");
+	      }
+	if (percpattern) {
+	    drumanalysis();
+	    percsummary();
+	    output_drumpat("%02x ");
+	    }
+	if (percpatternfor) {
+	    drumpattern(percnum);
+	    output_drumpat("%d ");
+	    }
+	if (percpatternhist) {
+	    drumanalysis();
+	    percsummary();
+	    drumPatternHistogram();
+	    }
+	if (nseqfor) {
+	    noteseqmap(nseqchn);
+	    print_pseq();  
+	    }
+	if (nseqdistinct) {
+	   allDistinctNoteSeq(); 
+	   }
+	if (corestats) corestatsOutput();
+	if (pitchclassanalysis) {
+	   pitchClassAnalysis();
+	   outputPitchClassHistogram(); 
+	   }
+	if (keystabilityAnalysis) {
+	   localPitchClassAnalysis();
+	   }
+	if (localProgramColorAnalysis) {
+	   localProgramAnalysis();
+	   }
+	}
 
 
 
-int main(int argc, char *argv[])
-{
-  int arg;
-  // verify_arrays();
-  arg = process_command_line_arguments(argc,argv);
-  if(stats == 1)  midistats(argc,argv);
+	int main(int argc, char *argv[])
+	{
+	  int arg;
+	  // verify_arrays();
+	  arg = process_command_line_arguments(argc,argv);
+	  if(stats == 1)  midistats();
   noOutput = 1;
   if(pulseanalysis || corestats || percanalysis ||\
     percpatternfor || percpattern || percpatternhist ||\
