@@ -46,7 +46,7 @@ collisions = 0
 clean_quantization
 
 programs:  26 3 3 0 0 0 0 0 0 0 0 0 0 0 0 0
-cnotes:  332 130 428 0 0 0 0 0 0 756 0 0 0 0 0 0
+cnotes:  166 65 214 0 0 0 0 0 0 378 0 0 0 0 0 0
 nnotes:  87 63 63 0 0 0 0 0 0 0 0 0 0 0 0 0
 nzeros:  16 22 18 0 0 0 0 0 0 0 0 0 0 0 0 0
 nsteps:  45 2 33 0 0 0 0 0 0 0 0 0 0 0 0 0

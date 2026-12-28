@@ -785,8 +785,6 @@ for (i=1;i<17;i++) {
    if (lasttrack == 1) { /* 2025.11.26 */
    printf(" %d %d %d\n",tracknm.zeroCount,tracknm.stepCount,tracknm.jumpCount);
    }
-
-   channel2nnotes[i] += trkdata.notecount[i] + trkdata.chordcount[i];
   }
 }
 
