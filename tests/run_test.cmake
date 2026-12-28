@@ -172,6 +172,16 @@ if(TYPE MATCHES "^(abc2midi|mftext|midistats)$")
 elseif(TYPE STREQUAL "midi2abc")
   run_via_mid("${raw}" "${bin}" -f)
 
+  # A requested tempo of 60 turns eight quarter notes at 120 into eighths (#109).
+  set(pulse "${TMPDIR}/${tag}_tempo")
+  file(WRITE "${pulse}.abc" "X:1\nT:Pulse\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nCCCC|CCCC|\n")
+  run_or_die("${ABC2MIDI}" "${pulse}.abc" -o "${pulse}.mid" -Werror)
+  run_to_file("${pulse}.out" "${bin}" "${pulse}.mid" -Q 60)
+  file(READ "${pulse}.out" converted)
+  if(NOT converted MATCHES "\nQ:1/4=60\n" OR NOT converted MATCHES "\nCC CC CC CC[|]")
+    message(FATAL_ERROR "midi2abc -Q 60 did not adjust tempo and note lengths:\n${converted}")
+  endif()
+
 elseif(TYPE STREQUAL "abc2abc")
   run_on_sample("${raw}" "${bin}" ${ABC2ABC_ARGS})
 
