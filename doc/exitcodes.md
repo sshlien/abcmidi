@@ -161,6 +161,7 @@ exits.
 | 0 | `main()` | Success. |
 | 0 | `process_command_line_arguments()` | `-ver`: prints the version string. |
 | 0 | `process_command_line_arguments()` | `-h`, or no input file name could be found: prints usage. |
+| 1 | `process_command_line_arguments()` via `fatal_error()` | Unsupported `-o` option. Redirect standard output instead. |
 | 1 | `efopen()` via `fatal_error()` | The input file cannot be opened. |
 | 1 | `checkmalloc()` via `fatal_error()` | Out of memory. |
 | 1 | `stats_header()` | Division (PPQN) below 12. |
