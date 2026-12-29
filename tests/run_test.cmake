@@ -152,6 +152,15 @@ endif()
 if(TYPE MATCHES "^(abc2midi|mftext|midistats)$")
   run_via_mid("${raw}" "${bin}")
   if(TYPE STREQUAL "midistats")
+    # Skip the value of -d but not the filename after -corestats (#117).
+    run_to_file("${raw}.first" "${bin}" "${midfile}" -d 1 -corestats)
+    run_to_file("${raw}.last" "${bin}" -d 1 -corestats "${midfile}")
+    file(READ "${raw}.first" first)
+    file(READ "${raw}.last" last)
+    if(NOT first STREQUAL last OR last MATCHES "usage :")
+      message(FATAL_ERROR "midistats changed output with the filename last:\n${last}")
+    endif()
+
     # The unsupported -o option used to truncate an existing file (#111).
     set(dest "${TMPDIR}/${tag}.rejected")
     file(WRITE "${dest}" "keep")
