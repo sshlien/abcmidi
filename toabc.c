@@ -21,7 +21,7 @@
 
 /* back-end for outputting (possibly modified) abc */
 
-#define VERSION "2.31 December 10 2026 abc2abc"
+#define VERSION "2.32 December 31 2026 abc2abc"
 
 /* for Microsoft Visual C++ 6.0 or higher */
 #ifdef _MSC_VER
@@ -2225,7 +2225,9 @@ void event_handle_gchord(char *s)
 
           chordstart = 0;
         } else {
-          if ((*p >= 'a') && (*p <= 'g')) {
+          /* only the bass note after a / can be in lower case; elsewhere
+             it begins a word, as in "Am (capo 2)" */
+          if ((p > s) && (*(p-1) == '/') && (*p >= 'a') && (*p <= 'g')) {
             key_number = (int) *p - ((int) 'a');
 	    old_triad_number = key_number - orig_key_number+1;
 	    if (old_triad_number < 1) old_triad_number += 7;

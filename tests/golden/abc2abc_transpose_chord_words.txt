@@ -1,0 +1,10 @@
+% Regression guard for issue #105: abc2abc -t transposed the first letter of
+% a lower case word in a chord symbol, so that "Am (capo 2)" became
+% "Bm (dapo 2)".  A lower case root is only a bass note, after a /.
+X:1
+T:Words in chord symbols
+M:4/4
+L:1/4
+K:Dmaj
+"Bm (capo 2)"B "D (fast)"D "A (bass)"A "Bm (D/f#)"B|
+"D/a"D "D/c"D "G/d"G "(A)"A|
