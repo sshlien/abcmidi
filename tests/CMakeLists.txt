@@ -342,6 +342,14 @@ add_golden_test(
   ABC2ABC_ARGS  -t -1
 )
 
+# Regression test for GitHub issue #105: abc2abc -t leaves the lower case
+# words of a chord symbol alone (see samples/transpose_chord_words.abc).
+add_golden_test(
+  TYPE          abc2abc
+  SAMPLE        transpose_chord_words.abc
+  ABC2ABC_ARGS  -t 2
+)
+
 # Regression test for GitHub issue #54: the clef line specifiers middle=,
 # m= and stafflines= in K: do not change the key signature, and abc2abc
 # keeps them in the K: fields of a transposed tune (see
