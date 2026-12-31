@@ -17,7 +17,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
 */
  
-#define VERSION "1.07 December 26 2026 midistats"
+#define VERSION "1.08 December 29 2026 midistats"
 
 /* midistrats.c is a descendent of midi2abc.c which was becoming to
    large. The object of the program is to extract statistical characterisitic 
@@ -1966,14 +1966,14 @@ int huntfilename(int argc, char *argv[])
     if (strncmp("-", argv[j], 1) != 0) {
       place = j;
     } 
+    else if (strcmp(argv[j], "-ppatfor") == 0 ||
+             strcmp(argv[j], "-nseqfor") == 0 ||
+             strcmp(argv[j], "-d") == 0) {
+      j = j + 2;
+    }
     else {
-     if (strchr("ambQkcou", *(argv[j]+1)) == NULL) {
-       j = j + 1;
-     }
-     else {
-       j = j + 2;
-     };
-    };
+      j = j + 1;
+    }
   };
   return(place);
 }
