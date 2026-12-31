@@ -45,7 +45,7 @@
  * based on public domain 'midifilelib' package.
  */
 
-#define VERSION "3.64 June 14 2025 midi2abc"
+#define VERSION "3.65 December 29 2026 midi2abc"
 
 #include <limits.h>
 /* Microsoft Visual C++ Version 6.0 or higher */
@@ -1579,6 +1579,7 @@ int quantize(int trackno, int xunit)
     return(10000);
   };
   quantum = (int) (2.*xunit/parts_per_unitlen); /* xunit assume 2 parts_per_unit */
+  if (quantum < 1) quantum = 1;
   track[trackno].startunits = (2*(track[trackno].startwait + (quantum/4)))/quantum;
   spare = 0;
   toterror = 0;
@@ -3263,7 +3264,7 @@ int process_command_line_arguments(int argc, char *argv[])
     tsig_set = 0;
   };
   arg = getarg("-Q", argc, argv);
-  if (arg != -1 && arg >= argc+1) { /* [SS] 2015-02-22 */
+  if ((arg != -1) && (arg < argc)) {
     Qval = readnum(argv[arg]);
   }
   else {
@@ -3544,11 +3545,13 @@ if (trackcount == 1) {
   barsize = parts_per_unitlen*header_asig*header_unitlen/header_bsig;
 
 /* compute xunit size for -Q -b options */
-  if (Qval != 0) {
-    xunit = mf_sec2ticks((60.0*4.0)/((float)(Qval*unitlen)), division, tempo);
+  if (Qval > 0) {
+    xunit = mf_sec2ticks((60.0*4.0)/((float)Qval * unitlen), division, tempo);
+    xunit_set = 1;
   };
   if (bars > 0) {
     xunit = (int) ((float) track[maintrack].tracklen*2/(float) (bars*barsize));
+    xunit_set = 1;
     /* we multiply by 2 because barsize is in half unitlen. */
   };
 
