@@ -1,0 +1,22 @@
+Midistats is a stand alone program called from a command window
+and used to support the user interface midiexplorer.tcl.
+Its goal is to extract midi file descriptors for analyzing
+a midi file. The program evolves as new descriptors are introduced
+or as special cases in the midi files are discovered. New
+features are generally added towards the end of the source
+code midistats.c.
+
+Originally, the goal was to extract all the important features
+needed by midiexplorer.tcl by performing a single pass through the file.
+To acommodate newer descriptors, new program options are introduced
+to allow extracting these features in a separate operation.
+The program is quite wasteful in allocating memory and in 
+performing some unnecessary operations as various kludges
+are introduced to fix some bugs. 
+
+Midistats is an experimental program, as we evaluate the
+usefulness of various new features that are introduced.
+
+A description of how the program works will follow later.
+
+
